@@ -12,6 +12,9 @@ kc=$HOME/Library/Keychains/skyrim-signing.keychain-db
 security unlock-keychain -p "$(cat "$HOME/.skyrim-signing/keychain.pw")" "$kc"
 export TESSERACT_SIGN_IDENTITY=$(security find-identity -v -p codesigning "$kc" | grep 'Developer ID Application' | awk '{print $2}' | head -1)
 [[ -n $TESSERACT_SIGN_IDENTITY ]] || { print -u2 "Pas de certificat Developer ID dans $kc"; exit 1; }
+# la version publiée devient celle des builds locaux (install-local.sh) : sans elle, une copie locale se dirait 0.1.0
+# et la mise à jour automatique la remplacerait par la release
+plutil -replace CFBundleShortVersionString -string "$version" "$root/Config/Info.plist"
 dist=$root/build/release/dist
 rm -rf "$dist"; mkdir -p "$dist"
 "$root/scripts/build-release.sh" --version "$version" --no-image --output "$root/build/release"
