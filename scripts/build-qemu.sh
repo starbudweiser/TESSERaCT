@@ -55,6 +55,8 @@ export PKG_CONFIG_PATH=$brew_prefix/opt/openssl@3/lib/pkgconfig${PKG_CONFIG_PATH
 for library in glib-2.0 pixman-1 openssl libtasn1; do
     pkg-config --exists $library || fail "Building QEMU takes $library, which isn't installed: brew install glib pixman openssl@3 libtasn1"
 done
+# Since Xcode 27.2, `xcrun -sdk macosx` doesn't find the downloaded toolchain unless it is asked for by name.
+xcrun -sdk macosx metal --version > /dev/null 2>&1 || export TOOLCHAINS=Metal
 xcrun -sdk macosx metal --version > /dev/null 2>&1 || fail "Building QEMU's display takes Xcode's Metal toolchain: xcodebuild -downloadComponent MetalToolchain"
 # QEMU's build reads TOML, which Python's own library does from 3.11 on, and the sources are unpacked
 # with tarfile's safe filter, from 3.11.4 on.
