@@ -76,6 +76,10 @@ extension AppModel {
             do {
                 if let diskCapacity, let disk = configuration.systemDisk {
                     try DiskService.growDisk(at: copy.diskURL(for: disk), format: disk.format, to: diskCapacity)
+                    // The copy is as good with the space left over, should its volume not grow into it.
+                    if configuration.os.family == .macOS {
+                        _ = try? DiskService.growMacSystemVolume(at: copy.diskURL(for: disk), format: disk.format)
+                    }
                 }
                 switch configuration.os.family {
                 case .macOS:
@@ -213,8 +217,25 @@ extension AppModel {
                 guard let index = configuration.disks.firstIndex(where: { $0.id == disk.id }) else { return }
                 configuration.disks[index].capacity = capacity
             }
+            guard machine.configuration.os.family == .macOS else { return }
+            let format = disk.format
+            let move = try await Task.detached(priority: .userInitiated) {
+                try DiskService.growMacSystemVolume(at: url, format: format)
+            }.value
+            switch move {
+            case .moved, .alreadyAtEnd:
+                break
+            case .notEnoughRoom(let needed):
+                throw VMError.invalidConfiguration(ErrorText.localized(
+                    "The disk is larger, but the startup volume didn't grow: moving the recovery system takes at least \(Formatting.bytes(needed)) of new space. Make the disk larger again."
+                ))
+            case .notAMacDisk:
+                throw VMError.invalidConfiguration(ErrorText.localized(
+                    "The disk is larger, but the startup volume didn't grow: the disk isn't laid out the way macOS makes it. Add a volume in the new space with Disk Utility."
+                ))
+            }
         }
-        return nil
+        return machine.configuration.os.family == .macOS ? "The disk and the startup volume are larger." : nil
     }
 
     /// Grows C: into the space the disk gained. Windows puts its recovery partition right after C:, which
@@ -259,7 +280,7 @@ if ($max -gt $c.Size + 1MB) {
                 + "growpart \"$disk\" \"$part\" >/dev/null 2>&1; case $(findmnt -n -o FSTYPE /) in ext*) resize2fs \"$src\" >/dev/null 2>&1;; xfs) xfs_growfs / >/dev/null 2>&1;; btrfs) btrfs filesystem resize max / >/dev/null 2>&1;; esac; echo extended"
             job = .exec(.init(arguments: ["sh", "-c", script], user: "root"))
         default:
-            return "The disk is larger. macOS can't grow its startup volume: add a volume in the new space with Disk Utility."
+            return "The disk is larger. Shut the Mac down and make the disk larger again to grow its startup volume."
         }
         do {
             let output = try await machine.collect(job, patience: 120)

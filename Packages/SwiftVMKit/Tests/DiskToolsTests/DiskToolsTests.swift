@@ -170,6 +170,64 @@ private extension Data {
         try DiskService.growDisk(at: url, format: .raw, to: 8 * gibibyte)
         #expect(try DiskService.capacity(of: url, format: .asif) == 8 * gibibyte)
     }
+
+    /// A Mac's disk as the system lays it out, made small: iBoot, the startup container, recovery.
+    @Test func movesAMacsRecoveryPartitionToTheEndOfAGrownDisk() throws {
+        let mebibyte: UInt64 = 1 << 20
+        let url = FileManager.default.temporaryDirectory.appending(path: "tctl-disk-\(UUID().uuidString).img")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try DiskService.createBlankDisk(at: url, capacity: 64 * mebibyte, format: .raw)
+        // A table written by hand, for a disk of 64 MiB.
+        var entries = Data(count: 128 * 128)
+        let partitions: [(Data, UInt64, UInt64)] = [
+            (PartitionTable.guid("69646961-6700-11AA-AA11-00306543ECAC"), 2048, 4095),
+            (PartitionTable.containerType, 4096, 112639),
+            (PartitionTable.recoveryType, 112640, 129023),
+        ]
+        for (index, partition) in partitions.enumerated() {
+            entries.replaceSubrange(index * 128 ..< index * 128 + 16, with: partition.0)
+            PartitionTable.set(&entries, index * 128 + 32, 8, partition.1)
+            PartitionTable.set(&entries, index * 128 + 40, 8, partition.2)
+        }
+        var header = Data(count: 92)
+        header.replaceSubrange(0 ..< 8, with: Data("EFI PART".utf8))
+        PartitionTable.set(&header, 8, 4, 0x10000)
+        PartitionTable.set(&header, 12, 4, 92)
+        PartitionTable.set(&header, 40, 8, 34)
+        PartitionTable.set(&header, 80, 4, 128)
+        PartitionTable.set(&header, 84, 4, 128)
+        PartitionTable.set(&header, 72, 8, 2)
+        PartitionTable.set(&header, 88, 4, UInt64(PartitionTable.checksum(entries)))
+        PartitionTable.set(&header, 16, 4, UInt64(PartitionTable.checksum(header)))
+        let content = Data((0 ..< Int(8 * mebibyte)).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ 5) })
+        let handle = try FileHandle(forUpdating: url)
+        try handle.seek(toOffset: 512)
+        try handle.write(contentsOf: header)
+        try handle.seek(toOffset: 1024)
+        try handle.write(contentsOf: entries)
+        try handle.seek(toOffset: 112640 * 512)
+        try handle.write(contentsOf: content)
+        try handle.close()
+
+        let descriptor = open(url.path, O_RDWR)
+        defer { close(descriptor) }
+        // Not grown, there is nowhere to go.
+        #expect(try DiskService.moveRecoveryToEnd(of: descriptor, size: 64 * mebibyte) == .alreadyAtEnd)
+
+        try DiskService.growDisk(at: url, format: .raw, to: 128 * mebibyte)
+        #expect(try DiskService.moveRecoveryToEnd(of: descriptor, size: 128 * mebibyte) == .moved)
+        let table = try #require(try PartitionTable(reading: descriptor, size: 128 * mebibyte))
+        #expect(table.macContainerIndex == 1)
+        #expect(table.last(1) == 112639)
+        #expect(table.last(2) - table.first(2) == 129023 - 112640)
+        #expect(table.first(2) % 2048 == 0)
+        #expect(table.last(2) > 250_000)
+        var moved = Data(count: content.count)
+        let got = moved.withUnsafeMutableBytes { pread(descriptor, $0.baseAddress, $0.count, off_t(table.first(2) * 512)) }
+        #expect(got == content.count)
+        #expect(moved == content)
+        #expect(try DiskService.moveRecoveryToEnd(of: descriptor, size: 128 * mebibyte) == .alreadyAtEnd)
+    }
 }
 
 @Suite struct ISOImageBuilderTests {

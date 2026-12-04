@@ -71,8 +71,8 @@ public enum GuestIntegration {
         case .linux:
             "Afterwards, grow the partition and the file system inside the guest, for example with growpart and resize2fs."
         case .macOS:
-            // The recovery system sits right behind the startup volume and macOS won't move or remove it.
-            "macOS can't grow its startup volume into the new space. Afterwards, add a volume there with Disk Utility in the guest."
+            // The recovery system sits right behind the startup volume: the app moves it out of the way.
+            ErrorText.localized("The recovery system is moved to the end of the disk, so that the startup volume gets the new space.")
         case .windows:
             "Afterwards, extend the volume inside the guest in Disk Management."
         }

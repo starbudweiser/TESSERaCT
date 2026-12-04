@@ -255,7 +255,7 @@ public enum DiskService {
     }
 
     /// Attaches the image as a disk, and returns the name of that disk, such as `disk7`.
-    private static func attach(_ image: URL, size: UInt64, readOnly: Bool) throws -> String {
+    static func attach(_ image: URL, size: UInt64, readOnly: Bool) throws -> String {
         let output = try ProcessRunner.run(
             "/usr/sbin/diskutil", ["image", "attach", "--noMount"] + (readOnly ? ["--readOnly"] : []) + ["--plist", image.path]
         )
@@ -276,7 +276,7 @@ public enum DiskService {
 
     /// Says whether the disk is gone.
     @discardableResult
-    private static func detach(_ device: String) -> Bool {
+    static func detach(_ device: String) -> Bool {
         if (try? ProcessRunner.run("/usr/sbin/diskutil", ["eject", "/dev/\(device)"])) != nil { return true }
         return (try? ProcessRunner.run("/usr/bin/hdiutil", ["detach", "-force", "/dev/\(device)"])) != nil
     }

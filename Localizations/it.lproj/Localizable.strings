@@ -623,6 +623,8 @@
 "The disk can be from %lld GB to %lld GB." = "Il disco può avere da %1$lld GB a %2$lld GB.";
 "The disk image “%@” can't be found. Put it back, or eject it in the virtual machine's settings." = "L'immagine disco “%@” non si trova. Rimettila al suo posto o espelila nelle impostazioni della macchina virtuale.";
 "The disk is %lld GB now. It can grow, but it can't shrink again, and it only takes up space on your Mac as the guest fills it." = "Il disco è ora di %lld GB. Può crescere, ma non può più ridursi, e occupa spazio sul tuo Mac solo man mano che l'ospite lo riempie.";
+"The disk is larger, but the startup volume didn't grow: moving the recovery system takes at least %@ of new space. Make the disk larger again." = "Il disco è più grande, ma il volume di avvio non è cresciuto: per spostare il sistema di recupero servono almeno %@ di spazio nuovo. Ingrandisci ancora il disco.";
+"The disk is larger, but the startup volume didn't grow: the disk isn't laid out the way macOS makes it. Add a volume in the new space with Disk Utility." = "Il disco è più grande, ma il volume di avvio non è cresciuto: il disco non è partizionato come fa macOS. Aggiungi un volume nel nuovo spazio con Utility Disco.";
 "The disk is written out anew as an ordinary disk image, without compression. That takes a while, and needs room for all of it next to the %@ it takes up now, until it is done." = "Il disco viene riscritto come una normale immagine disco, senza compressione. Ci vuole un po' e, finché non ha finito, serve spazio per tutto il disco oltre ai %@ che occupa ora.";
 "The disk of “%@” is still being converted." = "Il disco di “%@” è ancora in fase di conversione.";
 "The disk only takes up what the guest has written to it." = "Il disco occupa solo ciò che l'ospite vi ha scritto.";
@@ -664,6 +666,7 @@
 "The network connection, and ports forwarded from this Mac." = "La connessione di rete e le porte inoltrate da questo Mac.";
 "The network virtual machines share, and reaching them with ssh." = "La rete condivisa dalle macchine virtuali e come raggiungerle con ssh.";
 "The password is used to sign in on the console. The account can use sudo without it." = "La password serve per accedere dalla console. L'account può usare sudo senza di essa.";
+"The recovery system is moved to the end of the disk, so that the startup volume gets the new space." = "Il sistema di recupero viene spostato in fondo al disco, così il volume di avvio riceve il nuovo spazio.";
 "The restore image has to be downloaded before it can be installed." = "L'immagine di ripristino deve essere scaricata prima di poter essere installata.";
 "The screenshot can't be loaded right now." = "Impossibile caricare la schermata in questo momento.";
 "The script's header says “%@: %@”, where %@ belongs." = "L'intestazione dello script dice “%1$@: %2$@”, dove va %3$@.";

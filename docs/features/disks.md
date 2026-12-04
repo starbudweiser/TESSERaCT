@@ -24,7 +24,7 @@ what the guest does with the new space depends on the guest:
 | --- | --- |
 | Linux, made with Quick Create | Grows into the new space at its next start |
 | Other Linux | Grow the partition and the file system in the guest, for example with `growpart` and `resize2fs` |
-| macOS | The startup volume can't grow. Add a volume in the new space with Disk Utility in the guest |
+| macOS | With the Mac shut down, the app moves the recovery partition to the end of the disk and grows the startup volume. Nothing to do in the guest |
 | Windows | Extend the volume in Disk Management inside the guest |
 
 So pick a generous size when you create a Mac.
