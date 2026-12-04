@@ -200,7 +200,7 @@ struct DiscoveryPillStyle: ButtonStyle {
     private func fill(pressed: Bool) -> Color {
         switch kind {
         case .plain: pressed ? Theme.fill2 : Theme.fill
-        case .accent: Color.accentColor.opacity(pressed ? 0.8 : 1)
+        case .accent: Theme.accent.opacity(pressed ? 0.8 : 1)
         case .light: Color.white.opacity(pressed ? 0.8 : 1)
         }
     }
@@ -439,7 +439,7 @@ struct ScreenshotButton: View {
             Image(systemName: "photo")
                 .font(.system(size: 12, weight: .medium))
                 .frame(width: 28, height: 28)
-                .foregroundStyle(onDarkBackground ? Color.white : Color.primary)
+                .foregroundStyle(onDarkBackground ? Color.white : Theme.text)
                 .background(Circle().fill(onDarkBackground ? Color.white.opacity(0.18) : Theme.fill))
                 .contentShape(Circle())
         }

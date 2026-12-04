@@ -113,6 +113,7 @@ enum About {
         window.title = String(localized: "About \(Brand.name)")
         window.isReleasedWhenClosed = false
         window.backgroundColor = Theme.chatNS
+        window.sable()
         let content = NSView()
         content.addSubview(stack)
         NSLayoutConstraint.activate([

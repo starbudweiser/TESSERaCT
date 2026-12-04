@@ -1208,7 +1208,7 @@ private struct SetupScriptRow: View {
         ZStack {
             if let turn {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(Color.accentColor)
+                    .fill(Theme.accent)
                 Text("\(turn)")
                     .font(.caption.weight(.bold))
                     .monospacedDigit()

@@ -117,7 +117,7 @@ private struct SettingsSidebarRow<Pane: SettingsPane>: View {
             .background {
                 if isSelected {
                     Capsule()
-                        .fill(isKey ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.1)))
+                        .fill(isKey ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary.opacity(0.1)))
                 }
             }
             .contentShape(.rect)

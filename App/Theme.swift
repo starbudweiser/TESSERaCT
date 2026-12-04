@@ -12,10 +12,10 @@ enum Theme {
         }
     }
 
-    static let chatNS = nsColor(0x131316, 0xf5f5f7)    // fond de fenêtre
-    static let winNS = nsColor(0x1c1c1f, 0xffffff)     // carte de contenu
-    static let solidNS = nsColor(0x232327, 0xffffff)   // surface posée
-    static let solid2NS = nsColor(0x2c2c31, 0xffffff)  // surface flottante
+    static let chatNS = nsColor(0x131316, 0xece3d0)    // fond de fenêtre
+    static let winNS = nsColor(0x1c1c1f, 0xf7f1e3)     // carte de contenu
+    static let solidNS = nsColor(0x232327, 0xf7f1e3)   // surface posée
+    static let solid2NS = nsColor(0x2c2c31, 0xf7f1e3)  // surface flottante
     static let brandNS = nsColor(0x8b7bff, 0x5b4be0)   // lettre minuscule du nom « tESSERaCT » : violet de la marque
 
     static let chat = Color(nsColor: chatNS)
@@ -23,9 +23,25 @@ enum Theme {
     static let solid = Color(nsColor: solidNS)
     static let solid2 = Color(nsColor: solid2NS)
     static let brand = Color(nsColor: brandNS)
-    static let fill = Color.primary.opacity(0.08)
-    static let fill2 = Color.primary.opacity(0.15)
-    static let sep = Color(nsColor: .separatorColor)
+    static let fill = Color(nsColor: NSColor(name: nil) { a in
+        a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor.labelColor.withAlphaComponent(0.08)
+            : NSColor(srgbRed: 0xe1 / 255, green: 0xd6 / 255, blue: 0xbd / 255, alpha: 1) })
+    static let fill2 = Color(nsColor: NSColor(name: nil) { a in
+        a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor.labelColor.withAlphaComponent(0.15)
+            : NSColor(srgbRed: 0xdb / 255, green: 0xcd / 255, blue: 0xae / 255, alpha: 1) })
+    // Clair sable (Socle) : le sombre garde les couleurs du système.
+    static let accent = Color(nsColor: NSColor(name: nil) { a in
+        a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .controlAccentColor : NSColor(srgbRed: 0x03 / 255, green: 0x69 / 255, blue: 0xa1 / 255, alpha: 1) })
+    static let sep = sable(.separatorColor, 0xd6c9ab)
+    static let text = sable(.labelColor, 0x2b2619)
+    static let text2 = sable(.secondaryLabelColor, 0x5c533d)
+    static let text3 = sable(.tertiaryLabelColor, 0x6e644d)
+    private static func sable(_ dark: NSColor, _ light: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { a in
+            a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark
+                : NSColor(srgbRed: CGFloat((light >> 16) & 0xff) / 255, green: CGFloat((light >> 8) & 0xff) / 255, blue: CGFloat(light & 0xff) / 255, alpha: 1)
+        })
+    }
 }
 
 /// Rayons de Flat Round Design (valeurs de mFRAMES).
@@ -86,6 +102,7 @@ extension View {
     /// Fond de fenêtre de Flat Round Design : les défilements n'ont plus leur fond natif.
     func flatRoundWindow() -> some View {
         scrollContentBackground(.hidden)
+            .tint(Theme.accent)
             .background(Theme.chat.ignoresSafeArea())
     }
 }
@@ -99,8 +116,8 @@ struct PillButtonStyle: ButtonStyle {
             .font(.system(size: 12.5, weight: .medium))
             .padding(.horizontal, 16)
             .frame(height: 30)
-            .foregroundStyle(prominent ? Color.white : Color.primary)
-            .background(Capsule().fill(prominent ? Color.accentColor : (configuration.isPressed ? Theme.fill2 : Theme.fill)))
+            .foregroundStyle(prominent ? Color.white : Theme.text)
+            .background(Capsule().fill(prominent ? Theme.accent : (configuration.isPressed ? Theme.fill2 : Theme.fill)))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
