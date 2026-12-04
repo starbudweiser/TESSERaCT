@@ -53,7 +53,12 @@ struct MenuBarPanel: View {
         .onKeyPress(.downArrow) { moveHighlight(by: 1) }
         .onKeyPress(.return) { openHighlighted() }
         .onKeyPress(.escape) { cancelDeletion() }
-        .onAppear { isFocused = true }
+        // Shown even by an app that is hidden, which would otherwise answer a click with nothing.
+        .background(StaysWhenAppHides())
+        .onAppear {
+            SilentLaunch.shared.wake()
+            isFocused = true
+        }
         .onDisappear {
             highlight = nil
             machinePendingDeletion = nil
@@ -437,4 +442,17 @@ private struct PanelTextButtonStyle: ButtonStyle {
                 .onHover { isHovering = $0 }
         }
     }
+}
+
+/// Lets the window that shows this view stay on the screen while the app is hidden.
+private struct StaysWhenAppHides: NSViewRepresentable {
+    final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.canHide = false
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe { Probe() }
+    func updateNSView(_ view: Probe, context: Context) {}
 }

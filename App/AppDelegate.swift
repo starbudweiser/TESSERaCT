@@ -6,7 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DockPresence.shared.keepsDockIcon = { !AppModel.shared.seamlessMachineIDs.isEmpty }
         DockPresence.shared.start()
         AppAppearance.apply()
-        UpdateService.shared.start()
+        SilentLaunch.shared.start { UpdateService.shared.start() }
         // Looks for new systems in the background, at most once a day.
         DiscoveryService.shared.start()
     }
@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// While a machine is in Seamless Mode, its guest's windows are the app's: the Dock icon opens the
     /// guest's Start menu, as the Windows key would.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        SilentLaunch.shared.wake()
         if !sender.isHidden, let machine = AppModel.shared.seamlessMachineForDock {
             AppModel.shared.showStartMenu(of: machine)
             return false
