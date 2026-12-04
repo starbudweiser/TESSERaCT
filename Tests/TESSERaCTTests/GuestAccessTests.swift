@@ -36,13 +36,13 @@ import Testing
     @Test func onlyOneCompleteNameCanBeAllowed() {
         let name = MacGuestTools.listedName
         #expect(ScreenText.matchingLine(name, among: ["tctl-agent-helper", "not-tctl-agent"]) == nil)
-        #expect(ScreenText.matchingLine(name, among: ["tctl-agent-helper", "Swiftvm–Agent"]) == 1)
-        #expect(ScreenText.matchingLine(name, among: ["tctl-agent", "Swiftvm—Agent"]) == nil)
+        #expect(ScreenText.matchingLine(name, among: ["tctl-agent-helper", "Tctl–Agent"]) == 1)
+        #expect(ScreenText.matchingLine(name, among: ["tctl-agent", "Tctl—Agent"]) == nil)
     }
 
     @Test func aNameIsKnownByItsLettersHoweverItsDashWasRead() {
         #expect(ScreenText.letters(of: "tctl-agent") == "tctlagent")
-        #expect(ScreenText.letters(of: "Swiftvm–Agent") == "tctlagent")
+        #expect(ScreenText.letters(of: "Tctl–Agent") == "tctlagent")
         #expect(ScreenText.letters(of: "⬛ tctl—agent ") == "tctlagent")
     }
 }

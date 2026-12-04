@@ -38,7 +38,7 @@ import Testing
         // What Windows' own tools write for the password "tctl".
         let expected = Data("tctlPassword".utf16.flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] }).base64EncodedString()
         #expect(WindowsSetup.encodedPassword("tctl") == expected)
-        #expect(WindowsSetup.encodedPassword("tctl") == "cwB3AGkAZgB0AHYAbQBQAGEAcwBzAHcAbwByAGQA")
+        #expect(WindowsSetup.encodedPassword("tctl") == "dABjAHQAbABQAGEAcwBzAHcAbwByAGQA")
     }
 
     @Test func takesOnlyNamesWindowsTakesForAccounts() {

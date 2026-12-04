@@ -4,8 +4,8 @@ import Foundation
 /// `swift run TESSERaCT` makes. The two are different apps to macOS and keep their data apart, so that a
 /// development copy can run next to the app without ever seeing its machines.
 public enum AppIdentity: String, Sendable, CaseIterable {
-    case release = "com.swiftvm.app"
-    case development = "com.swiftvm.app.dev"
+    case release = "fr.stephan.tesseract"
+    case development = "fr.stephan.tesseract.dev"
 
     public var bundleIdentifier: String { rawValue }
 
