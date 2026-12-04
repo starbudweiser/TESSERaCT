@@ -12,9 +12,17 @@ struct MenuBarItem: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Label(AppIdentity.current.name, systemImage: model.needsAttention ? "exclamationmark.triangle.fill" : "macwindow.on.rectangle")
+        Image(nsImage: Self.icon(model.needsAttention ? "exclamationmark.triangle.fill" : "macwindow.on.rectangle"))
             .help("\(AppIdentity.current.name): \(MachineListing.headline(running: model.activeMachines.count, total: model.library.machines.count))")
             // Nothing else happens when the app opens: no window comes up that nobody asked for.
             .onAppear { model.windows.open = openWindow }
+    }
+
+    /// A blue symbol. The menu bar repaints template images in black or white, so this one is not one.
+    private static func icon(_ symbol: String) -> NSImage {
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: AppIdentity.current.name)?
+            .withSymbolConfiguration(.init(paletteColors: [.systemBlue])) ?? NSImage()
+        image.isTemplate = false
+        return image
     }
 }
