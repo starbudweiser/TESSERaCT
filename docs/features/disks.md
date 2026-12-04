@@ -27,8 +27,6 @@ what the guest does with the new space depends on the guest:
 | macOS | With the Mac shut down, the app moves the recovery partition to the end of the disk and grows the startup volume. Nothing to do in the guest |
 | Windows | Extend the volume in Disk Management inside the guest |
 
-So pick a generous size when you create a Mac.
-
 ## Keeping the disk compressed
 
 Linux and Windows disks can be compressed to save space on your Mac. Savings
