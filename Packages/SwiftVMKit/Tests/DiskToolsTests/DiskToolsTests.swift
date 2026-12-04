@@ -159,6 +159,17 @@ private extension Data {
             #expect(try DiskService.capacity(of: url, format: format) == 8 * gibibyte)
         }
     }
+
+    @Test func anASIFImageListedAsRawIsStillGrownAsASIF() throws {
+        let gibibyte: UInt64 = 1 << 30
+        let url = FileManager.default.temporaryDirectory.appending(path: "tctl-disk-\(UUID().uuidString).img")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try DiskService.createBlankDisk(at: url, capacity: 2 * gibibyte, format: .asif)
+        #expect(VMBundle.isASIF(url))
+
+        try DiskService.growDisk(at: url, format: .raw, to: 8 * gibibyte)
+        #expect(try DiskService.capacity(of: url, format: .asif) == 8 * gibibyte)
+    }
 }
 
 @Suite struct ISOImageBuilderTests {

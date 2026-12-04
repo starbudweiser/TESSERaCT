@@ -42,9 +42,13 @@ extension AppModel {
         var transfers: [(ImportDisk, String)] = []
         for (index, source) in candidate.disks.enumerated() {
             let fileName = index == 0 ? "disk.img" : "disk\(index + 1).img"
-            let capacity = try await Self.virtualSize(of: source, with: qemuImage)
+            // A "raw" disk that is really an ASIF image is cloned like one, and listed as what it is.
+            let url = URL(filePath: source.path)
+            let isASIF = source.format == "raw" && VMBundle.isASIF(url)
+            let capacity = isASIF
+                ? try DiskService.capacity(of: url, format: .asif) : try await Self.virtualSize(of: source, with: qemuImage)
             let bus: DiskConfiguration.Bus = family == .windows ? .nvme : .virtio
-            disks.append(DiskConfiguration(fileName: fileName, capacity: capacity, bus: bus, format: .raw))
+            disks.append(DiskConfiguration(fileName: fileName, capacity: capacity, bus: bus, format: isASIF ? .asif : .raw))
             transfers.append((source, fileName))
         }
         let configuration = VMConfiguration(

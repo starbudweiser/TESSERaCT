@@ -57,7 +57,8 @@ public enum DiskService {
     /// Grows the image at `url` to `capacity` bytes. The added space is sparse and costs nothing on the host
     /// until the guest uses it. The machine the disk belongs to must be shut down.
     public static func growDisk(at url: URL, format: DiskConfiguration.Format, to capacity: UInt64) throws {
-        switch format {
+        // Never cut or stretch an ASIF file as if it were raw: that doesn't change the disk it holds.
+        switch format == .raw && VMBundle.isASIF(url) ? .asif : format {
         case .raw:
             try growRawImage(at: url, to: capacity)
         case .compressed:

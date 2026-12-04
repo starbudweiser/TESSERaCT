@@ -1,3 +1,4 @@
+import DiskImageKit
 import Foundation
 
 /// A virtual machine on disk: a package directory holding the configuration, disks and firmware state.
@@ -39,7 +40,26 @@ public struct VMBundle: Sendable, Hashable {
 
     public func loadConfiguration() throws -> VMConfiguration {
         let data = try Data(contentsOf: configurationURL)
-        return try Self.decoder.decode(VMConfiguration.self, from: data)
+        var configuration = try Self.decoder.decode(VMConfiguration.self, from: data)
+        // An imported ASIF image can be listed as raw (UTM names both "disk.img"). The engine reads it all
+        // the same, but resizing or converting it as raw would not: go by what the file is. Its size is read
+        // when the image is free, which it isn't while the machine runs.
+        for index in configuration.disks.indices where configuration.disks[index].format == .raw {
+            let url = diskURL(for: configuration.disks[index])
+            guard Self.isASIF(url) else { continue }
+            configuration.disks[index].format = .asif
+            if let image = try? DiskImage(opening: .open(url: url, mode: .readOnly)) {
+                configuration.disks[index].capacity = UInt64(image.size)
+            }
+        }
+        return configuration
+    }
+
+    /// Whether the file is an Apple sparse image, whatever its name says: they all start with "shdw".
+    public static func isASIF(_ url: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? handle.close() }
+        return (try? handle.read(upToCount: 4)) == Data("shdw".utf8)
     }
 
     public func save(_ configuration: VMConfiguration) throws {
