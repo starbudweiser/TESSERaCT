@@ -5,7 +5,8 @@ description: Control TESSERaCT virtual machines (macOS, Windows, Linux) from the
 
 # TESSERaCT
 
-`tctl` drives the virtual machines of the TESSERaCT app on this Mac. The app has to be running. Commands
+`tctl` drives the virtual machines of the TESSERaCT app on this Mac. The app has to be running: start it
+without bothering whoever is at the Mac with `open -g -j -b fr.stephan.tesseract --args --silent`. Commands
 reach the guest over the hypervisor: no network or SSH key is needed. This file matches the installed
 `tctl`: `tctl skill` prints it again, `tctl help <command>` has every option.
 

@@ -1,1 +1,1 @@
-../../Packages/SwiftVMKit/Sources/swiftvm/Resources/SKILL.md
+../../Packages/SwiftVMKit/Sources/tctl/Resources/SKILL.md

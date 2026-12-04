@@ -120,7 +120,7 @@ enum MCP {
         private static var target: [String: Any] {
             [
                 "description": "A number from the last look, a text on the screen, #<id> for an exact case-sensitive accessibility id, or a place as [x, y] in the look's coordinates",
-                "oneOf": [["type": "integer"], ["type": "string"], ["type": "array", "items": ["type": "integer"], "minItems": 2, "maxItems": 2]],
+                "anyOf": [["type": "integer"], ["type": "string"], ["type": "array", "items": ["type": "integer"], "minItems": 2, "maxItems": 2]],
             ]
         }
         private static var look: [String: Any] { ["type": "boolean", "description": "Also say what changed on the screen because of this, as one step: saves a separate vm_look"] }
@@ -247,6 +247,7 @@ enum MCP {
         }
 
         static func call(_ name: String, _ arguments: [String: Any], client: ControlClient) throws -> [String: Any] {
+            guard definitions.contains(where: { $0["name"] as? String == name }) else { throw Problem("No such tool. tools/list names them all.") }
             if name == "vm_list" {
                 return result(table(try client.send(ControlRequest(command: .list))))
             }
