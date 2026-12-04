@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Publie une version de TESSERaCT comme les autres applis : build de diffusion (Developer ID, runtime renforcé, QEMU inclus),
-# notarisation par _tools/notarize_app.sh, TESSERaCT.zip et son .sha256 dans build/release/dist.
+# notarisation par DEV/_TOOLS/notarize_app.sh, TESSERaCT.zip et son .sha256 dans build/release/dist.
 # Usage : scripts/release.sh <X.Y.Z> [--publish]   (--publish : crée aussi la release GitHub v<X.Y.Z>). À lancer sur demande seulement.
 # L'app est déjà signée avec les droits propres de chaque binaire (QEMU, rendu, app) : notarize_app.sh ne la re-signe pas (NOTARIZE_ONLY=1).
 set -euo pipefail
@@ -18,7 +18,7 @@ plutil -replace CFBundleShortVersionString -string "$version" "$root/Config/Info
 dist=$root/build/release/dist
 rm -rf "$dist"; mkdir -p "$dist"
 "$root/scripts/build-release.sh" --version "$version" --no-image --output "$root/build/release"
-NOTARIZE_ONLY=1 DIST="$dist" /Volumes/SKYRIM/TOOLS/MAC/_tools/notarize_app.sh "$root/build/release/TESSERaCT.app"
+NOTARIZE_ONLY=1 DIST="$dist" "/Volumes/OWC 6To/TAF/DEV/_TOOLS/notarize_app.sh" "$root/build/release/TESSERaCT.app"
 (cd "$dist" && shasum -a 256 TESSERaCT.zip > TESSERaCT.zip.sha256)
 if $publish; then
     gh release create "v$version" "$dist/TESSERaCT.zip" "$dist/TESSERaCT.zip.sha256" --target main --title "TESSERaCT $version" --notes "TESSERaCT $version"
