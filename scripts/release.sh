@@ -21,6 +21,6 @@ rm -rf "$dist"; mkdir -p "$dist"
 NOTARIZE_ONLY=1 DIST="$dist" "/Volumes/OWC 6To/TAF/DEV/_TOOLS/notarize_app.sh" "$root/build/release/TESSERaCT.app"
 (cd "$dist" && shasum -a 256 TESSERaCT.zip > TESSERaCT.zip.sha256)
 if $publish; then
-    gh release create "v$version" "$dist/TESSERaCT.zip" "$dist/TESSERaCT.zip.sha256" --target main --title "TESSERaCT $version" --notes "TESSERaCT $version"
+    gh release create -R starbudweiser/TESSERaCT "v$version" "$dist/TESSERaCT.zip" "$dist/TESSERaCT.zip.sha256" --target main --title "TESSERaCT $version" --notes "TESSERaCT $version"
 fi
 print "Prêt : $dist/TESSERaCT.zip"
