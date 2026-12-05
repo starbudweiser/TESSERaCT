@@ -880,13 +880,13 @@ public final class QEMUBackend: VMBackend {
 
     public func keys(_ request: GuestJob.Keys) async throws {
         // Everything is looked up before anything is typed: half of it is worse than none.
-        var presses: [MacKeys.Press] = []
-        for character in request.text ?? "" {
-            guard let press = MacKeys.press(typing: character) else { throw MachineDeskError.notOnTheKeyboard(character) }
-            presses.append(press)
+        var presses: [MacKeys.Press]
+        switch MacKeys.presses(typing: request.text ?? "", layout: request.layout) {
+        case .success(let found): presses = found
+        case .failure(let missing): throw MachineDeskError.notOnTheKeyboard(missing.character)
         }
         do {
-            presses += try (request.keys ?? []).map(MacKeys.press(for:))
+            presses += try (request.keys ?? []).map { try MacKeys.press(for: $0, layout: request.layout) }
         } catch let problem as MacKeys.NoSuchKey {
             throw MachineDeskError.invalid(problem.message)
         }

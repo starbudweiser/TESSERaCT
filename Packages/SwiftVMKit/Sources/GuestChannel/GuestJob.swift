@@ -51,10 +51,13 @@ public enum GuestJob: Sendable, Hashable {
         /// Keys to press one after the other. Each is one key or several held together, joined by a
         /// plus sign: `Return`, `ctrl+c`, `cmd+shift+4`.
         public var keys: [String]?
+        /// The layout of the guest's keyboard, for keys pressed from outside it: see ``GuestKeyboard``.
+        public var layout: String?
 
-        public init(text: String? = nil, keys: [String]? = nil) {
+        public init(text: String? = nil, keys: [String]? = nil, layout: String? = nil) {
             self.text = text
             self.keys = keys
+            self.layout = layout
         }
     }
 

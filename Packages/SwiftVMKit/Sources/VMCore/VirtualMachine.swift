@@ -36,6 +36,7 @@ public final class VirtualMachine: Identifiable {
     /// How many times the guest has come up since the app was launched, booted or resumed. It tells one
     /// run of the guest from the next, which the state alone doesn't: a restart can be over between two looks.
     @ObservationIgnored public private(set) var startCount = 0
+    @ObservationIgnored private var askedKeyboardLayout: (start: Int, layout: String)?
     /// Called when the guest's agent reports addresses, or is gone and reports none any more.
     @ObservationIgnored public var onGuestAddressesChange: (@MainActor (VirtualMachine) -> Void)?
     /// Called when the guest's agent has connected, and when one that was connected is gone.
@@ -287,8 +288,8 @@ public final class VirtualMachine: Identifiable {
                 // QEMU gives each folder of a Linux guest a device, and adds none while it runs.
                 if updated.engine == .qemu, updated.os.family == .linux {
                     notice = VMErrorInfo(
-                        title: String(localized: "“\(updated.name)” sees the change to its shared folders the next time it starts"),
-                        message: String(localized: "A machine with graphics acceleration gets its shared folders when it starts. Restart it to use them.")
+                        title: ErrorText.localized("“\(updated.name)” sees the change to its shared folders the next time it starts"),
+                        message: ErrorText.localized("A machine with graphics acceleration gets its shared folders when it starts. Restart it to use them.")
                     )
                 }
             }
@@ -496,9 +497,9 @@ public final class VirtualMachine: Identifiable {
             let logPath = GuestIntegration.setupLogPath
             let retryCommand = GuestIntegration.setupRetryCommand
             notice = VMErrorInfo(
-                title: status.name.map { String(localized: "\($0) couldn't be set up in “\(name)”") } ?? String(localized: "The setup script failed in “\(name)”"),
-                message: status.step.map { String(localized: "The setup script stopped with an error at “\($0)”. What it printed is in \(logPath) in the virtual machine. To run it again, run this there:\n\n\(retryCommand)") }
-                    ?? String(localized: "The setup script stopped with an error. What it printed is in \(logPath) in the virtual machine. To run it again, run this there:\n\n\(retryCommand)"),
+                title: status.name.map { ErrorText.localized("\($0) couldn't be set up in “\(name)”") } ?? ErrorText.localized("The setup script failed in “\(name)”"),
+                message: status.step.map { ErrorText.localized("The setup script stopped with an error at “\($0)”. What it printed is in \(logPath) in the virtual machine. To run it again, run this there:\n\n\(retryCommand)") }
+                    ?? ErrorText.localized("The setup script stopped with an error. What it printed is in \(logPath) in the virtual machine. To run it again, run this there:\n\n\(retryCommand)"),
                 copyableText: GuestIntegration.setupRetryCommand
             )
         }
@@ -709,15 +710,36 @@ public final class VirtualMachine: Identifiable {
     /// has no keys for.
     public func press(_ keys: GuestJob.Keys) async throws {
         let backend = try drivableBackend()
-        let needsAgent = (keys.text ?? "").contains { MacKeys.press(typing: $0) == nil }
+        var keys = keys
+        // Only characters depend on the layout: Return and Shift are where they are on every keyboard.
+        let hasCharacters = !(keys.text ?? "").isEmpty || (keys.keys ?? []).contains { $0.split(separator: "+").last?.count == 1 }
+        if hasCharacters {
+            keys.layout = await keyboardLayout()
+        }
+        let needsAgent = if case .failure = MacKeys.presses(typing: keys.text ?? "", layout: keys.layout) { true } else { false }
         if needsAgent, agent.offers(GuestFeature.input) {
             _ = try await collect(.keys(.init(text: keys.text)), patience: 60)
             if let presses = keys.keys {
-                try await backend.keys(.init(keys: presses))
+                try await backend.keys(.init(keys: presses, layout: keys.layout))
             }
             return
         }
         try await backend.keys(keys)
+    }
+
+    /// The layout the guest says its keyboard has, asked through its agent once for each start. What it
+    /// said last is kept, for a login screen that comes up before the agent answers.
+    private func keyboardLayout() async -> String? {
+        let key = "keyboardLayout.\(id.uuidString)"
+        if let known = askedKeyboardLayout, known.start == startCount { return known.layout }
+        guard agent.isConnected, agent.offers(GuestFeature.exec) else { return UserDefaults.standard.string(forKey: key) }
+        let job = GuestJob.exec(.init(arguments: GuestKeyboardQuery.command(for: configuration.os.family)))
+        guard let output = try? await collect(job, patience: 15),
+              let layout = GuestKeyboardQuery.layout(from: String(decoding: output, as: UTF8.self), family: configuration.os.family)
+        else { return UserDefaults.standard.string(forKey: key) }
+        askedKeyboardLayout = (startCount, layout)
+        UserDefaults.standard.set(layout, forKey: key)
+        return layout
     }
 
     private func drivableBackend() throws -> any VMBackend {
@@ -831,18 +853,18 @@ public final class VirtualMachine: Identifiable {
             if restoring, isHostLocked() {
                 // The saved memory is fine; it just can't be read back right now.
                 lastError = VMErrorInfo(
-                    title: String(localized: "Couldn't resume “\(name)”"),
-                    message: String(localized: "This Mac is locked, and a suspended virtual machine can only be resumed while it is unlocked. Unlock the Mac and resume “\(name)” again. (\(error.localizedDescription))")
+                    title: ErrorText.localized("Couldn't resume “\(name)”"),
+                    message: ErrorText.localized("This Mac is locked, and a suspended virtual machine can only be resumed while it is unlocked. Unlock the Mac and resume “\(name)” again. (\(error.localizedDescription))")
                 )
             } else if restoring {
                 // Trying again won't help if the saved memory doesn't fit the machine any more, and
                 // nothing else can be changed while it is there. Say what the way out is.
                 lastError = VMErrorInfo(
-                    title: String(localized: "Couldn't resume “\(name)”"),
-                    message: String(localized: "\(error.localizedDescription)\n\nIf this keeps happening, choose Discard Saved State from the virtual machine's menu. It then starts up fresh, without what the guest had open.")
+                    title: ErrorText.localized("Couldn't resume “\(name)”"),
+                    message: ErrorText.localized("\(error.localizedDescription)\n\nIf this keeps happening, choose Discard Saved State from the virtual machine's menu. It then starts up fresh, without what the guest had open.")
                 )
             } else {
-                report(error, title: String(localized: "Couldn't start “\(name)”"))
+                report(error, title: ErrorText.localized("Couldn't start “\(name)”"))
             }
         }
     }
@@ -913,7 +935,7 @@ public final class VirtualMachine: Identifiable {
         do {
             try await backend.stop()
         } catch {
-            report(error, title: String(localized: "Couldn't stop “\(name)”"))
+            report(error, title: ErrorText.localized("Couldn't stop “\(name)”"))
         }
         finishStop()
     }
@@ -927,7 +949,7 @@ public final class VirtualMachine: Identifiable {
             guard isCurrent(backend), state == .running else { return }
             state = .paused
         } catch {
-            report(error, title: String(localized: "Couldn't pause “\(name)”"))
+            report(error, title: ErrorText.localized("Couldn't pause “\(name)”"))
         }
     }
 
@@ -944,7 +966,7 @@ public final class VirtualMachine: Identifiable {
             clockStandstills += 1
             Task { await lookAfterGuest() }
         } catch {
-            report(error, title: String(localized: "Couldn't resume “\(name)”"))
+            report(error, title: ErrorText.localized("Couldn't resume “\(name)”"))
         }
     }
 
@@ -954,7 +976,7 @@ public final class VirtualMachine: Identifiable {
         do {
             try await performSuspend()
         } catch {
-            report(error, title: String(localized: "Couldn't suspend “\(name)”"))
+            report(error, title: ErrorText.localized("Couldn't suspend “\(name)”"))
         }
     }
 
@@ -1226,10 +1248,10 @@ public final class VirtualMachine: Identifiable {
                     await performStart()
                 }
             } else {
-                lastError = VMErrorInfo(title: String(localized: "“\(name)” stopped unexpectedly"), message: message)
+                lastError = VMErrorInfo(title: ErrorText.localized("“\(name)” stopped unexpectedly"), message: message)
             }
         case .networkDisconnected(let message):
-            lastError = VMErrorInfo(title: String(localized: "Network disconnected in “\(name)”"), message: message)
+            lastError = VMErrorInfo(title: ErrorText.localized("Network disconnected in “\(name)”"), message: message)
         case .usbDeviceDisconnected(let id):
             // Pulling a device out is nothing to report.
             usbDevices.removeAll { $0.id == id }

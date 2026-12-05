@@ -238,7 +238,7 @@ enum MacKeyboard {
         let flag: CGEventFlags = switch modifier {
         case .command: .maskCommand
         case .shift: .maskShift
-        case .option: .maskAlternate
+        case .option, .altGraph: .maskAlternate
         case .control: .maskControl
         }
         return Modifier(key: modifier.key, flag: flag.rawValue)

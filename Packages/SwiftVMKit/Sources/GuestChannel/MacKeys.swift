@@ -9,6 +9,8 @@ public enum MacKeys {
     /// A key that is held down for another.
     public enum Modifier: Sendable, Hashable, CaseIterable {
         case command, shift, option, control
+        /// The Option key on the right, which a PC keyboard calls AltGr.
+        case altGraph
 
         /// The number of the key, the one on the left of the keyboard.
         public var key: UInt16 {
@@ -17,6 +19,7 @@ public enum MacKeys {
             case .shift: 56
             case .option: 58
             case .control: 59
+            case .altGraph: 61
             }
         }
     }

@@ -261,8 +261,8 @@ private final class AgentProvider: VMBackendProvider {
         try await machine.pointer(.init(action: .click, x: 4, y: 2))
         try await machine.press(.init(text: "ls -la\n", keys: ["ctrl+k"]))
         #expect(provider.backend.deskCalls == ["frame", "click 4,2", "keys ls -la\n"])
-        // None of it went to the agent.
-        #expect(provider.backend.jobs.isEmpty)
+        // None of it went to the agent, which is only asked which layout the keyboard has.
+        #expect(provider.backend.jobs.filter { !Self.asksForTheLayout($0) }.isEmpty)
 
         // A machine that is not to be driven is not driven this way either.
         try machine.updateConfiguration { $0.automation.isAllowed = false }
@@ -277,9 +277,13 @@ private final class AgentProvider: VMBackendProvider {
         provider.backend.jobOutput = JobFrame.end(.success).encoded
         let machine = try await startMachine()
         try await machine.press(.init(text: "grüße"))
-        #expect(provider.backend.jobs == [#"{"text":"grüße","type":"keys"}"#])
+        #expect(provider.backend.jobs.filter { !Self.asksForTheLayout($0) } == [#"{"text":"grüße","type":"keys"}"#])
         #expect(provider.backend.deskCalls.isEmpty)
         await machine.forceStop()
+    }
+
+    private static func asksForTheLayout(_ job: String) -> Bool {
+        ["input-sources", "AppleCurrentKeyboardLayoutInputSourceID", "Keyboard Layout"].contains { job.contains($0) }
     }
 
     @Test func goingBackToASnapshotKeepsTheSwitchAsItIsNow() {
