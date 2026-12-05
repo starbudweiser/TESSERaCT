@@ -162,11 +162,11 @@ struct MachineSettingsView: View {
             OSGlyph(os: configuration.os, size: 36, isLit: machine.state.isActive)
             VStack(alignment: .leading, spacing: 2) {
                 Text(machine.name)
-                    .font(.headline)
+                    .appFont(.headline)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Text(configuration.os.summary)
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 HStack(spacing: 4) {
@@ -175,7 +175,7 @@ struct MachineSettingsView: View {
                         .frame(width: 6, height: 6)
                     Text(machine.state.label)
                 }
-                .font(.caption)
+                .appFont(.caption)
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -199,7 +199,7 @@ struct MachineSettingsView: View {
         HStack(spacing: 12) {
             if isActive {
                 Label("Changes to hardware apply after the virtual machine is shut down and started again.", systemImage: "info.circle")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -355,7 +355,7 @@ struct MachineSettingsView: View {
                         .disabled((machine.state != .stopped && !machine.canGrowDiskLive) || machine.activity != nil || configuration.systemDisk == nil)
                         .help(machine.state == .stopped || machine.canGrowDiskLive ? String(localized: "Make the disk larger") : String(localized: "Shut down the virtual machine to resize its disk"))
                         .popover(isPresented: $isResizingDisk, arrowEdge: .bottom) {
-                            ResizeDiskView(machine: machine)
+                            ResizeDiskView(machine: machine).appInterface()
                         }
                 }
             }
@@ -379,7 +379,7 @@ struct MachineSettingsView: View {
                                     ? (isDiskCompressed ? String(localized: "Keep the disk as an ordinary disk image again, without compressing it") : String(localized: "Keep the disk compressed, usually in less than half the space"))
                                     : String(localized: "Shut down the virtual machine to change how its disk is kept"))
                                 .popover(isPresented: $isChangingCompression, arrowEdge: .bottom) {
-                                    CompressDiskView(machine: machine)
+                                    CompressDiskView(machine: machine).appInterface()
                                 }
                         }
                     }
@@ -521,7 +521,7 @@ struct MachineSettingsView: View {
             if let command = model.sshCommand(for: machine) {
                 LabeledContent("Connect") {
                     Text(command)
-                        .font(.body.monospaced())
+                        .appFont(.body.monospaced())
                         .textSelection(.enabled)
                 }
             }

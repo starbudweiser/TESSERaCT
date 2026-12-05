@@ -15,7 +15,7 @@ struct OSGlyph: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
         Image(systemName: os.glyphSymbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
+            .appFont(.system(size: size * 0.5, weight: .semibold))
             .foregroundStyle(isLit ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
             .frame(width: size, height: size)
             .background {

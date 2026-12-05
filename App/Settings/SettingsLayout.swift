@@ -24,7 +24,7 @@ struct SettingsTile: View {
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: size * 0.55, weight: .semibold))
+            .appFont(.system(size: size * 0.55, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(tint.gradient, in: .rect(cornerRadius: size * 0.25, style: .continuous))
@@ -148,9 +148,9 @@ struct SettingsPaneHeader<Pane: SettingsPane>: View {
                 SettingsTile(symbol: pane.symbol, tint: pane.tint, size: 44)
                     .padding(.bottom, 2)
                 Text(pane.title)
-                    .font(.title3.weight(.semibold))
+                    .appFont(.title3.weight(.semibold))
                 Text(pane.summary)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

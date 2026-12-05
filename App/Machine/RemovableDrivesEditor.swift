@@ -36,7 +36,7 @@ struct RemovableDrivesEditor: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text((image.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
-                            .font(.caption)
+                            .appFont(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -44,7 +44,7 @@ struct RemovableDrivesEditor: View {
                     Spacer(minLength: 8)
                     if image.readOnly {
                         Text("Read Only")
-                            .font(.callout)
+                            .appFont(.callout)
                             .foregroundStyle(.secondary)
                     }
                     Button("Eject \(image.name)", systemImage: "eject") { eject(image) }
@@ -57,7 +57,7 @@ struct RemovableDrivesEditor: View {
 
             if machine.state == .suspended {
                 Text("Resume the virtual machine to change its drives. If it can't resume because an image is gone, discard its saved state from its menu first.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
             }
         }
@@ -111,12 +111,12 @@ struct RemovableDrivesPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Disc and Disk Images")
-                .font(.headline)
+                .appFont(.headline)
 
             RemovableDrivesEditor(machine: machine)
 
             Text("Images appear in the guest as USB drives. Eject a drive in the guest before ejecting it here, or the guest may lose what it was still writing.")
-                .font(.callout)
+                .appFont(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

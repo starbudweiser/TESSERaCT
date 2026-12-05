@@ -46,8 +46,16 @@ enum About {
     private static let sideMargin: CGFloat = 28
     private static let textWidth: CGFloat = 300
 
+    /// La police et la taille avec lesquelles la fenêtre a été faite : elle est refaite quand elles changent.
+    private static var madeWith = ""
+
     static func show() {
-        if window == nil { window = makeWindow() }
+        let style = "\(InterfaceStyle.usesLegibleFont) \(InterfaceStyle.zoom)"
+        if window == nil || madeWith != style {
+            window?.close()
+            window = makeWindow()
+            madeWith = style
+        }
         guard let window else { return }
         if let host = NSApp.windows.first(where: { $0 !== window && $0.isVisible && $0.canBecomeMain }) {
             let f = host.frame
@@ -65,7 +73,7 @@ enum About {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         field.attributedStringValue = Brand.colored(NSAttributedString(string: text, attributes: [
-            .font: bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size),
+            .font: appKitFont(size, bold: bold),
             .paragraphStyle: paragraph,
             .foregroundColor: secondary ? NSColor.secondaryLabelColor : NSColor.labelColor,
         ]))
@@ -75,6 +83,13 @@ enum About {
         field.translatesAutoresizingMaskIntoConstraints = false
         field.widthAnchor.constraint(lessThanOrEqualToConstant: textWidth).isActive = true
         return field
+    }
+
+    private static func appKitFont(_ size: CGFloat, bold: Bool) -> NSFont {
+        let system = bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size)
+        guard InterfaceStyle.usesLegibleFont else { return system }
+        let traits: [NSFontDescriptor.TraitKey: Any] = [.weight: bold ? NSFont.Weight.bold : .regular]
+        return NSFont(descriptor: NSFontDescriptor(fontAttributes: [.family: InterfaceStyle.family, .traits: traits]), size: size) ?? system
     }
 
     private static func makeWindow() -> NSWindow {
@@ -125,7 +140,17 @@ enum About {
         window.contentView = content
         content.layoutSubtreeIfNeeded()
         content.layoutSubtreeIfNeeded() // les textes à la ligne ne connaissent leur hauteur qu'après une première passe
-        window.setContentSize(content.fittingSize)
+        let size = content.fittingSize
+        let zoom = InterfaceStyle.zoom
+        if zoom != 1 {
+            content.frame = NSRect(origin: .zero, size: size)
+            let scaled = NSView(frame: NSRect(x: 0, y: 0, width: size.width * zoom, height: size.height * zoom))
+            window.contentView = scaled
+            scaled.addSubview(content)
+            content.translatesAutoresizingMaskIntoConstraints = true
+            scaled.setBoundsSize(size)
+        }
+        window.setContentSize(NSSize(width: size.width * zoom, height: size.height * zoom))
         return window
     }
 }

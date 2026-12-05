@@ -309,11 +309,11 @@ struct FormButtons: View {
         HStack {
             if let problem {
                 Text(problem)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.red)
             } else if takesDroppedFiles {
                 Text("Or drop an ISO, an IPSW or a virtual machine on this window.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -919,9 +919,9 @@ private struct SetupScriptChooser: View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Add Setup Scripts")
-                        .font(.headline)
+                        .appFont(.headline)
                     Text("For \(distribution.name). They run in the order you add them.")
-                        .font(.callout)
+                        .appFont(.callout)
                         .foregroundStyle(.secondary)
                 }
                 FilterField(text: $filter)
@@ -960,7 +960,7 @@ private struct SetupScriptChooser: View {
             Divider()
             if let problem {
                 Text(problem)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding([.horizontal, .top], 16)
@@ -989,7 +989,7 @@ private struct SetupScriptChooser: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .appFont(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 12)
                 .accessibilityAddTraits(.isHeader)
@@ -1100,7 +1100,7 @@ private struct SetupScriptChooser: View {
     private var editor: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("New Setup Script")
-                .font(.headline)
+                .appFont(.headline)
             LabeledContent("Name") {
                 TextField("Name", text: $draftName, prompt: Text("my-tools"))
                     .labelsHidden()
@@ -1110,12 +1110,12 @@ private struct SetupScriptChooser: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
             if let problem {
                 Text(problem)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Runs as root. A line it prints that starts with “==> ” is the step TESSERaCT shows. It is saved under this name in your scripts folder, where you can change it later.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1178,7 +1178,7 @@ private struct SetupScriptRow: View {
                             .fontWeight(.medium)
                         if script.origin == .library {
                             Text("From your folder")
-                                .font(.caption)
+                                .appFont(.caption)
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 1)
@@ -1190,7 +1190,7 @@ private struct SetupScriptRow: View {
                     // Under the name and what the script needs, so that it has the row's whole width.
                     if let summary = script.summary {
                         Text(summary)
-                            .font(.callout)
+                            .appFont(.callout)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1210,7 +1210,7 @@ private struct SetupScriptRow: View {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                     .fill(Theme.accent)
                 Text("\(turn)")
-                    .font(.caption.weight(.bold))
+                    .appFont(.caption.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(.white)
             } else {
@@ -1233,7 +1233,7 @@ private struct SetupScriptRow: View {
                 need(memory, symbol: "memorychip")
                 need(disk, symbol: "internaldrive")
             }
-            .font(.caption)
+            .appFont(.caption)
             .foregroundStyle(.secondary)
             .help(description)
             .accessibilityElement(children: .ignore)
@@ -1306,7 +1306,7 @@ private struct SkippedFileRow: View {
                 Text(file.fileName)
                     .fontWeight(.medium)
                 Text(file.reason)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

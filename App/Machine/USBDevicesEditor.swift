@@ -54,7 +54,7 @@ struct USBDevicesEditor: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text("Attached whenever it is here")
-                            .font(.caption)
+                            .appFont(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
@@ -85,7 +85,7 @@ struct USBDevicesEditor: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(isElsewhere ? String(localized: "In use by “\(holder?.name ?? "")”") : [device.manufacturer, device.identifier].compactMap(\.self).joined(separator: " · "))
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -99,7 +99,7 @@ struct USBDevicesEditor: View {
             }
             Toggle("Attach whenever it is plugged in", isOn: automaticBinding(for: device))
                 .toggleStyle(.checkbox)
-                .font(.callout)
+                .appFont(.callout)
                 .padding(.leading, 30)
                 .accessibilityLabel("Attach \(device.name) whenever it is plugged in")
         }
@@ -157,7 +157,7 @@ struct USBDevicesPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("USB Devices")
-                .font(.headline)
+                .appFont(.headline)
 
             USBDevicesEditor(machine: machine)
 
@@ -172,7 +172,7 @@ struct USBDevicesPopover: View {
 struct USBDevicesFootnote: View {
     var body: some View {
         Text(verbatim: "\(USBDevicesHint.howToGiveOne) \(String(localized: "An attached device is gone from this Mac until it is detached. Eject a drive in the guest before detaching it or pulling it out."))")
-            .font(.callout)
+            .appFont(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }

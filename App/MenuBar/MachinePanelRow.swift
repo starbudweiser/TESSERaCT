@@ -30,7 +30,7 @@ struct MachinePanelRow: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
                 Text(statusLine)
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -160,7 +160,7 @@ struct MachinePanelRow: View {
                 Text(model.deletesMachinesPermanently
                     ? String(localized: "The virtual machine and its disks are deleted immediately. This can't be undone.")
                     : String(localized: "The virtual machine and its disks are moved to the Trash."))
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -205,7 +205,7 @@ struct UnavailablePanelRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: machine.symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .appFont(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 30, height: 30)
                 .background(.primary.opacity(0.08), in: .rect(cornerRadius: 7.5, style: .continuous))
@@ -217,7 +217,7 @@ struct UnavailablePanelRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Text(machine.statusLine)
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -259,14 +259,14 @@ struct CreationPanelRow: View {
                     .lineLimit(1)
                 if let errorMessage = creation.errorMessage {
                     Text(errorMessage)
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(.red)
                         .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 } else {
                     Text(statusText)
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .monospacedDigit()
@@ -339,7 +339,7 @@ enum PanelMetrics {
 struct PanelSymbolLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.icon
-            .font(.system(size: 13, weight: .medium))
+            .appFont(.system(size: 13, weight: .medium))
             .frame(width: PanelMetrics.controlSize, height: PanelMetrics.controlSize)
             .contentShape(.circle)
     }

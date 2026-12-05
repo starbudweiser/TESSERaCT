@@ -53,7 +53,7 @@ struct MachineToolbar: ToolbarContent {
             .help("Network")
             .accessibilityValue(networkStateLabel)
             .popover(isPresented: $isShowingNetwork, arrowEdge: .bottom) {
-                NetworkPopover(machine: machine)
+                NetworkPopover(machine: machine).appInterface()
             }
 
             Button("Shared Folders", systemImage: machine.configuration.sharedFolders.isEmpty ? "folder" : "folder.fill") {
@@ -62,7 +62,7 @@ struct MachineToolbar: ToolbarContent {
             .help("Shared folders")
             .accessibilityValue("\(machine.configuration.sharedFolders.count) shared")
             .popover(isPresented: $isShowingFolders, arrowEdge: .bottom) {
-                SharedFoldersPopover(machine: machine)
+                SharedFoldersPopover(machine: machine).appInterface()
             }
 
             Button("Disc and Disk Images", systemImage: machine.configuration.removableImages.isEmpty ? "opticaldisc" : "opticaldisc.fill") {
@@ -71,7 +71,7 @@ struct MachineToolbar: ToolbarContent {
             .help("Disc and disk images")
             .accessibilityValue("\(machine.configuration.removableImages.count) attached")
             .popover(isPresented: $isShowingDrives, arrowEdge: .bottom) {
-                RemovableDrivesPopover(machine: machine)
+                RemovableDrivesPopover(machine: machine).appInterface()
             }
 
             // A copy that isn't signed for USB devices has none to show, ever.
@@ -82,7 +82,7 @@ struct MachineToolbar: ToolbarContent {
                 .help("USB devices")
                 .accessibilityValue("\(machine.usbDevices.count) attached")
                 .popover(isPresented: $isShowingUSB, arrowEdge: .bottom) {
-                    USBDevicesPopover(machine: machine)
+                    USBDevicesPopover(machine: machine).appInterface()
                 }
             }
         }
@@ -122,6 +122,7 @@ struct MachineToolbar: ToolbarContent {
             restartNoticeView(isOn
                 ? String(localized: "Sound will be on the next time this virtual machine starts.")
                 : String(localized: "Sound will be off the next time this virtual machine starts."))
+            .appInterface()
         }
     }
 
@@ -139,6 +140,7 @@ struct MachineToolbar: ToolbarContent {
             restartNoticeView(isOn
                 ? String(localized: "The microphone will be on the next time this virtual machine starts.")
                 : String(localized: "The microphone will be off the next time this virtual machine starts."))
+            .appInterface()
         }
     }
 
@@ -148,7 +150,7 @@ struct MachineToolbar: ToolbarContent {
 
     private func restartNoticeView(_ text: String) -> some View {
         Label(text, systemImage: "arrow.clockwise")
-            .font(.callout)
+            .appFont(.callout)
             .padding(14)
             .frame(width: 280, alignment: .leading)
     }
@@ -174,9 +176,9 @@ private struct NetworkPopover: View {
             Toggle(isOn: connectionBinding) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Network")
-                        .font(.headline)
+                        .appFont(.headline)
                     Text(isConnected ? String(localized: "Connected to the shared network") : String(localized: "Cable unplugged"))
-                        .font(.callout)
+                        .appFont(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -208,9 +210,9 @@ private struct NetworkPopover: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Port Forwarding")
-                        .font(.headline)
+                        .appFont(.headline)
                     Text("Reach a port in the guest as localhost on this Mac.")
-                        .font(.callout)
+                        .appFont(.callout)
                         .foregroundStyle(.secondary)
                 }
                 PortForwardsEditor(machine: machine)
@@ -242,7 +244,7 @@ private struct NetworkPopover: View {
             Text(title)
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.body.monospaced())
+                .appFont(.body.monospaced())
                 .textSelection(.enabled)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -266,7 +268,7 @@ struct SharedFoldersPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Shared Folders")
-                .font(.headline)
+                .appFont(.headline)
 
             SharedFoldersEditor(machine: machine)
 
@@ -308,7 +310,7 @@ struct SharedFoldersGuestHint: View {
 
     private func hint(_ text: String) -> some View {
         Text(text)
-            .font(.callout)
+            .appFont(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -323,7 +325,7 @@ struct CopyableCommand: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Text(command)
-                .font(.callout.monospaced())
+                .appFont(.callout.monospaced())
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -365,7 +367,7 @@ struct SharedFoldersEditor: View {
                         Text(folder.name)
                             .lineLimit(1)
                         Text((folder.path as NSString).abbreviatingWithTildeInPath)
-                            .font(.caption)
+                            .appFont(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -373,7 +375,7 @@ struct SharedFoldersEditor: View {
                     Spacer(minLength: 8)
                     Toggle("Read Only", isOn: readOnlyBinding(for: folder))
                         .toggleStyle(.checkbox)
-                        .font(.callout)
+                        .appFont(.callout)
                         .accessibilityLabel("\(folder.name), Read Only")
                     Button("Stop Sharing \(folder.name)", systemImage: "minus.circle") {
                         update { $0.sharedFolders.removeAll { $0.id == folder.id } }

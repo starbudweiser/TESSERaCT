@@ -130,7 +130,7 @@ struct MachineView: View {
                         Color.black.opacity(0.45)
                         VStack(spacing: 14) {
                             Text("Paused")
-                                .font(.title2.weight(.semibold))
+                                .appFont(.title2.weight(.semibold))
                             Button("Resume") { Task { await machine.resume() } }
                                 .buttonStyle(.glassProminent)
                                 .controlSize(.large)
@@ -169,7 +169,7 @@ struct MachineView: View {
             ProgressView()
                 .controlSize(.large)
             Text(title)
-                .font(.headline)
+                .appFont(.headline)
         }
         .padding(28)
         .glassEffect(.regular, in: .rect(cornerRadius: 22))
@@ -186,10 +186,10 @@ struct MachineView: View {
                 .controlSize(.small)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title + "…")
-                    .font(.headline)
+                    .appFont(.headline)
                 if let activity, activity != title {
                     Text(activity)
-                        .font(.callout)
+                        .appFont(.callout)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -212,10 +212,10 @@ struct MachineView: View {
             OSGlyph(os: machine.configuration.os, size: 74)
             VStack(spacing: 6) {
                 Text(title)
-                    .font(.title2.weight(.semibold))
+                    .appFont(.title2.weight(.semibold))
                     .foregroundStyle(.white)
                 Text(detail)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
             }

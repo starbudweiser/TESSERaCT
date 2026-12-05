@@ -103,6 +103,7 @@ extension View {
     func flatRoundWindow() -> some View {
         scrollContentBackground(.hidden)
             .tint(Theme.accent)
+            .appInterface()
             .background(Theme.chat.ignoresSafeArea())
     }
 }
@@ -113,7 +114,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12.5, weight: .medium))
+            .appFont(.system(size: 12.5, weight: .medium))
             .padding(.horizontal, 16)
             .frame(height: 30)
             .foregroundStyle(prominent ? Color.white : Theme.text)

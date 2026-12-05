@@ -68,9 +68,9 @@ struct DiscoveryView: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Discover Systems")
-                    .font(.system(size: 17, weight: .semibold))
+                    .appFont(.system(size: 17, weight: .semibold))
                 Text("Try other systems in virtual machines: BSD, alternative Linux distributions and more. The list renews itself every day.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -97,18 +97,18 @@ struct DiscoveryView: View {
     private var updatedLabel: some View {
         if service.isOffline {
             Text("Offline: showing the last known list.")
-                .font(.caption)
+                .appFont(.caption)
                 .foregroundStyle(.orange)
         } else if let last = service.state.lastRefresh {
             // Worked out again every minute, so "2 h ago" doesn't stay what it said when the page opened.
             TimelineView(.everyMinute) { context in
                 Text("Updated \(Self.ago(last, now: context.date))")
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
         } else {
             Text("Not updated yet")
-                .font(.caption)
+                .appFont(.caption)
                 .foregroundStyle(.secondary)
         }
     }
@@ -151,7 +151,7 @@ struct DiscoveryView: View {
     private var filters: some View {
         HStack(spacing: 8) {
             Text("All Systems")
-                .font(.system(size: 13, weight: .semibold))
+                .appFont(.system(size: 13, weight: .semibold))
             Spacer(minLength: 12)
             filterPill(String(localized: "All"), isOn: filter == nil) { filter = nil }
             ForEach(Filter.allCases, id: \.self) { option in
@@ -185,7 +185,7 @@ struct DiscoveryPillStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: compact ? 12 : 12.5, weight: .medium))
+            .appFont(.system(size: compact ? 12 : 12.5, weight: .medium))
             .lineLimit(1)
             .fixedSize(horizontal: !fullWidth, vertical: true)
             .padding(.horizontal, compact ? 14 : 20)
@@ -282,7 +282,7 @@ private struct DiscoveryCard: View {
         VStack(alignment: .leading, spacing: 8) {
             if let heading {
                 Text(heading)
-                    .font(.system(size: 11, weight: .bold))
+                    .appFont(.system(size: 11, weight: .bold))
                     .textCase(.uppercase)
                     .tracking(0.6)
                     .foregroundStyle(.white.opacity(0.7))
@@ -290,13 +290,13 @@ private struct DiscoveryCard: View {
             HStack(spacing: 9) {
                 if !isSpotlight {
                     Text(verbatim: String(item.entry.name.prefix(1)))
-                        .font(.system(size: 12, weight: .bold))
+                        .appFont(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 26, height: 26)
                         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(item.entry.tint))
                 }
                 Text(verbatim: item.entry.name)
-                    .font(.system(size: isSpotlight ? 22 : 14, weight: isSpotlight ? .bold : .semibold))
+                    .appFont(.system(size: isSpotlight ? 22 : 14, weight: isSpotlight ? .bold : .semibold))
                     .foregroundStyle(isSpotlight ? .white : .primary)
                     .lineLimit(1)
                 chip(item.entry.family.title)
@@ -306,11 +306,11 @@ private struct DiscoveryCard: View {
             .padding(.trailing, item.entry.screenshot == nil ? 0 : 34)
             if let line = metadataLine {
                 Text(verbatim: line)
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(isSpotlight ? .white.opacity(0.65) : .secondary)
             }
             Text(item.entry.localizedSummary)
-                .font(isSpotlight ? .callout : .system(size: 12))
+                .appFont(isSpotlight ? .callout : .system(size: 12))
                 .foregroundStyle(isSpotlight ? .white.opacity(0.85) : .secondary)
                 .lineLimit(isSpotlight ? nil : 3)
                 .multilineTextAlignment(.leading)
@@ -344,7 +344,7 @@ private struct DiscoveryCard: View {
 
     private var soonBadge: some View {
         Text("Coming soon")
-            .font(.system(size: 11, weight: .semibold))
+            .appFont(.system(size: 11, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
@@ -354,7 +354,7 @@ private struct DiscoveryCard: View {
 
     private var newBadge: some View {
         Text("New version")
-            .font(.system(size: 11, weight: .semibold))
+            .appFont(.system(size: 11, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
@@ -368,7 +368,7 @@ private struct DiscoveryCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let message = creation.errorMessage {
                     Text(message)
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(isSpotlight ? Color.white : Color.red)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("Dismiss") { model.dismiss(creation) }
@@ -376,7 +376,7 @@ private struct DiscoveryCard: View {
                 } else {
                     HStack {
                         Text(creation.status)
-                            .font(.caption)
+                            .appFont(.caption)
                             .foregroundStyle(isSpotlight ? .white.opacity(0.8) : .secondary)
                             .lineLimit(1)
                         Spacer(minLength: 8)
@@ -399,7 +399,7 @@ private struct DiscoveryCard: View {
 
     private func chip(_ title: String) -> some View {
         Text(verbatim: title)
-            .font(.system(size: 11))
+            .appFont(.system(size: 11))
             .foregroundStyle(isSpotlight ? .white : .secondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
@@ -437,7 +437,7 @@ struct ScreenshotButton: View {
             isShown = isPinned
         } label: {
             Image(systemName: "photo")
-                .font(.system(size: 12, weight: .medium))
+                .appFont(.system(size: 12, weight: .medium))
                 .frame(width: 28, height: 28)
                 .foregroundStyle(onDarkBackground ? Color.white : Theme.text)
                 .background(Circle().fill(onDarkBackground ? Color.white.opacity(0.18) : Theme.fill))
@@ -488,14 +488,14 @@ struct ScreenshotPreview: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.fill))
             HStack(spacing: 4) {
-                Text(verbatim: name).font(.caption.weight(.semibold))
+                Text(verbatim: name).appFont(.caption.weight(.semibold))
                 Spacer(minLength: 8)
                 if let credit = screenshot.credit {
                     if let page = screenshot.page {
                         Link(destination: page) { Text("Source: \(credit)") }
-                            .font(.caption)
+                            .appFont(.caption)
                     } else {
-                        Text("Source: \(credit)").font(.caption).foregroundStyle(.secondary)
+                        Text("Source: \(credit)").appFont(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -506,7 +506,7 @@ struct ScreenshotPreview: View {
     @ViewBuilder
     private func placeholder(_ message: String?) -> some View {
         if let message {
-            Text(message).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
+            Text(message).appFont(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
         } else {
             ProgressView().controlSize(.small)
         }
@@ -584,7 +584,7 @@ struct DiscoveryCreateSheet: View {
             Divider()
             HStack {
                 if let problem = nameProblem {
-                    Text(problem).font(.callout).foregroundStyle(.red)
+                    Text(problem).appFont(.callout).foregroundStyle(.red)
                 }
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }

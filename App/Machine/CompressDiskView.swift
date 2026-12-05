@@ -17,10 +17,10 @@ struct CompressDiskView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(isCompressed ? String(localized: "Turn Off Compression") : String(localized: "Compress Disk"))
-                .font(.headline)
+                .appFont(.headline)
 
             Text(note)
-                .font(.callout)
+                .appFont(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 

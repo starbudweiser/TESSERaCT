@@ -49,11 +49,11 @@ struct PortForwardsEditor: View {
 
             Toggle("Let other devices on the network connect", isOn: $allowsOtherDevices)
                 .toggleStyle(.checkbox)
-                .font(.callout)
+                .appFont(.callout)
 
             if let problem {
                 Text(problem)
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -76,7 +76,7 @@ struct PortForwardsEditor: View {
                         ? String(localized: "UDP port \(String(forward.hostPort)) on this Mac to port \(String(forward.guestPort)) in the guest, \(statusLabel(for: status))")
                         : String(localized: "Port \(String(forward.hostPort)) on this Mac to port \(String(forward.guestPort)) in the guest, \(statusLabel(for: status))"))
                 Text(detail(for: forward, status: status))
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(isFailure(status) ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                     .fixedSize(horizontal: false, vertical: true)
             }

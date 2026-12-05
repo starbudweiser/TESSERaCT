@@ -21,7 +21,7 @@ struct ResizeDiskView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Resize Disk")
-                .font(.headline)
+                .appFont(.headline)
 
             HStack {
                 Text("New Size")
@@ -39,7 +39,7 @@ struct ResizeDiskView: View {
             }
 
             Text(problem ?? note)
-                .font(.callout)
+                .appFont(.callout)
                 .foregroundStyle(problem == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                 .fixedSize(horizontal: false, vertical: true)
 

@@ -126,6 +126,8 @@ if [[ ! -f $assets/Assets.car || ! -f $assets/AppIcon.icns
     mv "$stage/assets" "$assets"
 fi
 cp "$assets/Assets.car" "$assets/AppIcon.icns" "$contents/Resources/"
+# La police de l'option « Police très lisible » (Atkinson Hyperlegible Next, licence OFL à côté).
+cp -R "$root/assets/fonts" "$contents/Resources/fonts"
 
 cp "$root/Config/Info.plist" "$contents/Info.plist"
 for lang in en fr es it; do

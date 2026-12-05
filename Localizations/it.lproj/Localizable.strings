@@ -72,6 +72,7 @@
 "Account" = "Account";
 "Account Name" = "Nome dell'account";
 "Account Options" = "Opzioni dell'account";
+"Actual Size" = "Dimensioni effettive";
 "Add" = "Aggiungi";
 "Add Folder…" = "Aggiungi cartella…";
 "Add Setup Scripts" = "Aggiungi script di configurazione";
@@ -336,6 +337,7 @@
 "Installs %@ from the chosen file. This takes several minutes." = "Installa %@ dal file scelto. Richiede diversi minuti.";
 "Installs Windows from “%@”, with the drivers for virtual machines, and sets it up by itself. This takes about half an hour." = "Installa Windows da “%@”, con i driver per le macchine virtuali, e lo configura da solo. Richiede circa mezz'ora.";
 "Install…" = "Installa…";
+"Interface Size" = "Dimensione dell’interfaccia";
 "It may have been deleted or moved." = "Potrebbe essere stata eliminata o spostata.";
 "Its snapshots stay as they are, and so do templates and copies made from it. They keep the disk as it is now, so space is only won once they are deleted." = "Le sue istantanee restano come sono, così come i modelli e le copie realizzati a partire da essa. Conservano il disco così com'è ora, quindi lo spazio si recupera solo quando vengono eliminati.";
 "Its state is saved on disk and uses no memory." = "Il suo stato è salvato su disco e non usa memoria.";
@@ -746,6 +748,7 @@
 "Version %@" = "Versione %@";
 "Version %@ (%@)" = "Versione %1$@ (%2$@)";
 "Versions before macOS %lld can't be set up automatically. Create the account in the setup assistant when the virtual machine first starts." = "Le versioni precedenti a macOS %lld non possono essere configurate automaticamente. Crea l'account nell'assistente di configurazione al primo avvio della macchina virtuale.";
+"Very legible font" = "Carattere molto leggibile";
 "Virtual Machine" = "Macchina virtuale";
 "Virtual Machine Not Found" = "Macchina virtuale non trovata";
 "Virtual Machines" = "Macchine virtuali";
@@ -766,6 +769,8 @@
 "Windows shared folders aren't available with bridged networking. Switch this machine to Shared (NAT) to use them." = "Le cartelle condivise di Windows non sono disponibili con la rete bridge. Imposta questa macchina su Condivisa (NAT) per usarle.";
 "Windows shared folders require Shared (NAT) networking." = "Le cartelle condivise di Windows richiedono la rete Condivisa (NAT).";
 "Your folder has a script called “%@” already." = "La tua cartella ha già uno script chiamato “%@”.";
+"Zoom In Interface" = "Ingrandisci l’interfaccia";
+"Zoom Out Interface" = "Riduci l’interfaccia";
 "exit status %lld" = "codice di uscita %lld";
 "macOS creates the account “%@” on first start. The virtual machine starts when installation finishes. Expand Advanced to change the account." = "macOS crea l'account “%@” al primo avvio. La macchina virtuale si avvia al termine dell'installazione. Espandi Avanzate per modificare l'account.";
 "macOS doesn't let this app use USB devices: %@" = "macOS non consente a questa app di usare i dispositivi USB: %@";
@@ -801,3 +806,4 @@
 "“%@” sees the change to its shared folders the next time it starts" = "“%@” vedrà la modifica alle sue cartelle condivise al prossimo avvio";
 "“%@” stopped unexpectedly" = "“%@” si è arrestata in modo imprevisto";
 "“%@” was moved, but its old files are still there" = "“%@” è stata spostata, ma i suoi vecchi file sono ancora lì";
+"⌥ + and ⌥ − change the size, ⌥ 0 goes back to 100 %. The very legible font is Atkinson Hyperlegible Next." = "⌥ + e ⌥ − cambiano la dimensione, ⌥ 0 torna al 100 %. Il carattere molto leggibile è Atkinson Hyperlegible Next.";

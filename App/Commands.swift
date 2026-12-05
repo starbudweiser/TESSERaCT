@@ -20,6 +20,15 @@ struct MachineCommands: Commands {
             }
         }
 
+        CommandGroup(after: .toolbar) {
+            Button("Zoom In Interface") { InterfaceStyle.change(by: 1) }
+                .keyboardShortcut("+", modifiers: .option)
+            Button("Zoom Out Interface") { InterfaceStyle.change(by: -1) }
+                .keyboardShortcut("-", modifiers: .option)
+            Button("Actual Size") { InterfaceStyle.change(by: 0) }
+                .keyboardShortcut("0", modifiers: .option)
+        }
+
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { AppModel.shared.windows.showAppSettings() }
                 .keyboardShortcut(",")

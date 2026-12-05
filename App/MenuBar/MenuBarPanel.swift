@@ -45,6 +45,7 @@ struct MenuBarPanel: View {
             footer
         }
         .frame(width: Self.width)
+        .appInterface()
         .containerBackground(Theme.win, for: .window)
         .focusable()
         .focusEffectDisabled()
@@ -75,9 +76,9 @@ struct MenuBarPanel: View {
         HStack(spacing: 2) {
             VStack(alignment: .leading, spacing: 1) {
                 brandText(AppIdentity.current.name)
-                    .font(.headline)
+                    .appFont(.headline)
                 Text(MachineListing.headline(running: model.activeMachines.count, total: model.library.machines.count))
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
@@ -200,7 +201,7 @@ struct MenuBarPanel: View {
 
     private func sectionTitle(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.caption.weight(.semibold))
+            .appFont(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             .padding(.top, 6)
@@ -211,14 +212,14 @@ struct MenuBarPanel: View {
     private var emptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "macwindow.on.rectangle")
-                .font(.system(size: 30))
+                .appFont(.system(size: 30))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             VStack(spacing: 4) {
                 Text("No Virtual Machines")
-                    .font(.headline)
+                    .appFont(.headline)
                 Text("Create a virtual machine to run macOS, Linux or Windows on this Mac.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +237,7 @@ struct MenuBarPanel: View {
     private var noMatch: some View {
         VStack(spacing: 8) {
             Text("No virtual machine matches the filter.")
-                .font(.callout)
+                .appFont(.callout)
                 .foregroundStyle(.secondary)
             Button("Show All Systems") { familyFilter = nil }
                 .controlSize(.small)
@@ -332,7 +333,7 @@ struct PanelMessageCard: View {
                         .fontWeight(.medium)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(info.message)
-                        .font(.callout)
+                        .appFont(.callout)
                         .foregroundStyle(.secondary)
                         .lineLimit(12)
                         .fixedSize(horizontal: false, vertical: true)

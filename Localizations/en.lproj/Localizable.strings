@@ -72,6 +72,7 @@
 "Account" = "Account";
 "Account Name" = "Account Name";
 "Account Options" = "Account Options";
+"Actual Size" = "Actual Size";
 "Add" = "Add";
 "Add Folder…" = "Add Folder…";
 "Add Setup Scripts" = "Add Setup Scripts";
@@ -336,6 +337,7 @@
 "Installs %@ from the chosen file. This takes several minutes." = "Installs %@ from the chosen file. This takes several minutes.";
 "Installs Windows from “%@”, with the drivers for virtual machines, and sets it up by itself. This takes about half an hour." = "Installs Windows from “%@”, with the drivers for virtual machines, and sets it up by itself. This takes about half an hour.";
 "Install…" = "Install…";
+"Interface Size" = "Interface Size";
 "It may have been deleted or moved." = "It may have been deleted or moved.";
 "Its snapshots stay as they are, and so do templates and copies made from it. They keep the disk as it is now, so space is only won once they are deleted." = "Its snapshots stay as they are, and so do templates and copies made from it. They keep the disk as it is now, so space is only won once they are deleted.";
 "Its state is saved on disk and uses no memory." = "Its state is saved on disk and uses no memory.";
@@ -746,6 +748,7 @@
 "Version %@" = "Version %@";
 "Version %@ (%@)" = "Version %@ (%@)";
 "Versions before macOS %lld can't be set up automatically. Create the account in the setup assistant when the virtual machine first starts." = "Versions before macOS %lld can't be set up automatically. Create the account in the setup assistant when the virtual machine first starts.";
+"Very legible font" = "Very legible font";
 "Virtual Machine" = "Virtual Machine";
 "Virtual Machine Not Found" = "Virtual Machine Not Found";
 "Virtual Machines" = "Virtual Machines";
@@ -766,6 +769,8 @@
 "Windows shared folders aren't available with bridged networking. Switch this machine to Shared (NAT) to use them." = "Windows shared folders aren't available with bridged networking. Switch this machine to Shared (NAT) to use them.";
 "Windows shared folders require Shared (NAT) networking." = "Windows shared folders require Shared (NAT) networking.";
 "Your folder has a script called “%@” already." = "Your folder has a script called “%@” already.";
+"Zoom In Interface" = "Zoom In Interface";
+"Zoom Out Interface" = "Zoom Out Interface";
 "exit status %lld" = "exit status %lld";
 "macOS creates the account “%@” on first start. The virtual machine starts when installation finishes. Expand Advanced to change the account." = "macOS creates the account “%@” on first start. The virtual machine starts when installation finishes. Expand Advanced to change the account.";
 "macOS doesn't let this app use USB devices: %@" = "macOS doesn't let this app use USB devices: %@";
@@ -801,3 +806,4 @@
 "“%@” sees the change to its shared folders the next time it starts" = "“%@” sees the change to its shared folders the next time it starts";
 "“%@” stopped unexpectedly" = "“%@” stopped unexpectedly";
 "“%@” was moved, but its old files are still there" = "“%@” was moved, but its old files are still there";
+"⌥ + and ⌥ − change the size, ⌥ 0 goes back to 100 %. The very legible font is Atkinson Hyperlegible Next." = "⌥ + and ⌥ − change the size, ⌥ 0 goes back to 100 %. The very legible font is Atkinson Hyperlegible Next.";

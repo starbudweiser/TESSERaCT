@@ -133,10 +133,23 @@ struct AppSettingsView: View {
                 ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            Picker("Interface Size", selection: $interfaceZoom) {
+                ForEach(InterfaceStyle.available(in: NSScreen.main?.visibleFrame.size ?? .zero), id: \.self) {
+                    Text(InterfaceStyle.label($0)).tag($0)
+                }
+            }
+            .pickerStyle(.segmented)
+            Toggle("Very legible font", isOn: $legibleFont)
+                .disabled(!InterfaceStyle.isLegibleFontAvailable)
         } header: {
             Text("Appearance")
+        } footer: {
+            Text("⌥ + and ⌥ − change the size, ⌥ 0 goes back to 100 %. The very legible font is Atkinson Hyperlegible Next.")
         }
     }
+
+    @AppStorage(InterfaceStyle.zoomKey) private var interfaceZoom = 1.0
+    @AppStorage(InterfaceStyle.legibleKey) private var legibleFont = false
 
     private var deletingSection: some View {
         Section {
@@ -394,7 +407,7 @@ struct AppSettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppIdentity.current.name)
                         Text("Version \(UpdateService.shared.version)")
-                            .font(.callout)
+                            .appFont(.callout)
                             .foregroundStyle(.secondary)
                     }
                 }

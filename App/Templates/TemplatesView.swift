@@ -21,9 +21,9 @@ struct TemplatesView: View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text("Templates")
-                    .font(.headline)
+                    .appFont(.headline)
                 Text("A template keeps a virtual machine as it was when you saved it, to make new virtual machines from.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -139,7 +139,7 @@ struct TemplatesView: View {
                     .fontWeight(.medium)
                     .lineLimit(1)
                 Text(Self.details(of: template))
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

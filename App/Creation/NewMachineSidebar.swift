@@ -20,7 +20,7 @@ struct NewMachineSidebar: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Create Another Way")
-                    .font(.system(size: 11, weight: .semibold))
+                    .appFont(.system(size: 11, weight: .semibold))
                     .textCase(.uppercase)
                     .tracking(0.4)
                     .foregroundStyle(.tertiary)
@@ -28,13 +28,13 @@ struct NewMachineSidebar: View {
                     .padding(.top, 6)
                     .padding(.bottom, 4)
                 row(.system(.linux), title: "Linux", subtitle: String(localized: "Quick Create"), color: .orange) {
-                    Text(verbatim: "L").font(.system(size: 12, weight: .bold))
+                    Text(verbatim: "L").appFont(.system(size: 12, weight: .bold))
                 }
                 row(.system(.macOS), title: "macOS", subtitle: String(localized: "Latest macOS"), color: Color(white: 0.45)) {
                     Image(systemName: "applelogo")
                 }
                 row(.system(.windows), title: "Windows 11", subtitle: String(localized: "For Arm"), color: .blue) {
-                    Text(verbatim: "W").font(.system(size: 12, weight: .bold))
+                    Text(verbatim: "W").appFont(.system(size: 12, weight: .bold))
                 }
                 row(.template, title: String(localized: "Template"), subtitle: String(localized: "From a template"), color: .green) {
                     Image(systemName: "square.stack.3d.up")
@@ -62,10 +62,10 @@ struct NewMachineSidebar: View {
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: title)
-                        .font(.system(size: 13, weight: .medium))
+                        .appFont(.system(size: 13, weight: .medium))
                         .lineLimit(1)
                     Text(verbatim: subtitle)
-                        .font(.system(size: 11))
+                        .appFont(.system(size: 11))
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
                 }
@@ -84,9 +84,9 @@ struct NewMachineSidebar: View {
     private var dropZone: some View {
         VStack(spacing: 2) {
             Text("Drop an Image")
-                .font(.system(size: 13, weight: .semibold))
+                .appFont(.system(size: 13, weight: .semibold))
             Text("Drop an ISO or IPSW file here to make a machine from it.")
-                .font(.system(size: 12))
+                .appFont(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

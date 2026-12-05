@@ -18,20 +18,20 @@ struct SharpDisplayButton: View {
         }
         .help("The display isn't sharp at this window size")
         .popover(isPresented: $isShowingChoices, arrowEdge: .bottom) {
-            choices
+            choices.appInterface()
         }
     }
 
     private var choices: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("The display isn't sharp at this size")
-                .font(.headline)
+                .appFont(.headline)
             Text(explanation)
                 .fixedSize(horizontal: false, vertical: true)
             if let shown = machine.displaySize, let wanted = machine.wantedDisplaySize {
                 // Pixels, as Windows' own settings show them, without a thousands separator.
                 Text(String(localized: "\(shown.width) × \(shown.height) now, \(wanted.width) × \(wanted.height) at this window's size"))
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
             }
             HStack {
@@ -48,7 +48,7 @@ struct SharpDisplayButton: View {
                 .keyboardShortcut(.defaultAction)
             }
             Text("Restarting closes the apps that are open, as any restart does.")
-                .font(.callout)
+                .appFont(.callout)
                 .foregroundStyle(.secondary)
         }
         .padding(16)

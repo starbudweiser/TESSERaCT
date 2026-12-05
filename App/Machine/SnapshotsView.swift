@@ -26,9 +26,9 @@ struct SnapshotsView: View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text("Snapshots of “\(machine.name)”")
-                    .font(.headline)
+                    .appFont(.headline)
                 Text("A snapshot keeps this virtual machine exactly as it is, so you can come back to it later.")
-                    .font(.callout)
+                    .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -117,7 +117,7 @@ struct SnapshotsView: View {
             List(snapshots) { snapshot in
                 HStack(spacing: 12) {
                     Image(systemName: snapshot.includesMemory ? "play.circle" : "power.circle")
-                        .font(.title2)
+                        .appFont(.title2)
                         .foregroundStyle(.secondary)
                         .frame(width: 28)
                         .accessibilityHidden(true)
@@ -126,7 +126,7 @@ struct SnapshotsView: View {
                             .fontWeight(.medium)
                             .lineLimit(1)
                         Text(verbatim: "\(Self.dateText(snapshot.createdAt)) · \(snapshot.includesMemory ? String(localized: "Resumes where it was") : String(localized: "Starts up from shut down"))")
-                            .font(.callout)
+                            .appFont(.callout)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
