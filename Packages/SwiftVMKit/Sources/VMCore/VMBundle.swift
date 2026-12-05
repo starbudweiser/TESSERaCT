@@ -40,13 +40,19 @@ public struct VMBundle: Sendable, Hashable {
 
     public func loadConfiguration() throws -> VMConfiguration {
         let data = try Data(contentsOf: configurationURL)
-        var configuration = try Self.decoder.decode(VMConfiguration.self, from: data)
-        // An imported ASIF image can be listed as raw (UTM names both "disk.img"). The engine reads it all
-        // the same, but resizing or converting it as raw would not: go by what the file is. Its size is read
-        // when the image is free, which it isn't while the machine runs.
-        for index in configuration.disks.indices where configuration.disks[index].format == .raw {
-            let url = diskURL(for: configuration.disks[index])
-            guard Self.isASIF(url) else { continue }
+        return matchingImages(try Self.decoder.decode(VMConfiguration.self, from: data))
+    }
+
+    /// What `configuration` says of its ASIF images, set to what the images say. An imported one can be
+    /// listed as raw (UTM names both "disk.img"): the engine reads it all the same, but resizing or
+    /// converting it as raw would not. And a snapshot can hold a size its image never had. The size is read
+    /// when the image is free, which it isn't while the machine runs.
+    public func matchingImages(_ configuration: VMConfiguration) -> VMConfiguration {
+        var configuration = configuration
+        for index in configuration.disks.indices {
+            let disk = configuration.disks[index]
+            let url = diskURL(for: disk)
+            guard disk.format != .compressed, Self.isASIF(url) else { continue }
             configuration.disks[index].format = .asif
             if let image = try? DiskImage(opening: .open(url: url, mode: .readOnly)) {
                 configuration.disks[index].capacity = UInt64(image.size)

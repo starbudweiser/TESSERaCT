@@ -1122,7 +1122,8 @@ public final class VirtualMachine: Identifiable {
         let current = configuration
         try await Task.detached { try bundle.commitRestore(staged, replacing: current) }.value
 
-        let reverted = configuration.reverted(to: snapshot)
+        // The disks are the snapshot's now: their sizes are what those images hold.
+        let reverted = bundle.matchingImages(configuration.reverted(to: snapshot))
         do {
             try bundle.save(reverted)
         } catch {
