@@ -3,8 +3,20 @@ import VMCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        DockPresence.shared.keepsDockIcon = { !AppModel.shared.seamlessMachineIDs.isEmpty }
+        // macOS quits an app on its own once it has no window and isn't in front ("automatic
+        // termination"; SwiftUI turns it on), and without asking it first: running machines went with
+        // it, unannounced. This app runs machines without a window and answers tctl in the background,
+        // so it stays until it is asked to quit.
+        ProcessInfo.processInfo.disableAutomaticTermination("TESSERaCT runs virtual machines and answers tctl.")
+        ProcessInfo.processInfo.disableSuddenTermination()
+        // While a machine runs, the app is in the Dock: a machine that waits for someone, at its login
+        // screen say, is a click away, even when the menu bar is too full to show the app's item.
+        DockPresence.shared.keepsDockIcon = {
+            let model = AppModel.shared
+            return !model.seamlessMachineIDs.isEmpty || !model.activeMachines.isEmpty
+        }
         DockPresence.shared.start()
+        followActiveMachines()
         AppAppearance.apply()
         MenuBarRightClick.install()
         InterfaceStyle.installShortcuts()
@@ -18,9 +30,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    /// The app was opened again while it runs, from the Finder or Spotlight. With a window open that
-    /// comes forward. Without one there is nothing to bring forward but the menu bar item, which someone
-    /// who opens the app a second time may not have found: they get the app's settings.
+    /// Puts the app into the Dock as a machine starts, and takes it out once the last one has stopped
+    /// and no window is left.
+    private func followActiveMachines() {
+        withObservationTracking {
+            _ = AppModel.shared.activeMachines.count
+        } onChange: {
+            Task { @MainActor in
+                DockPresence.shared.refresh()
+                self.followActiveMachines()
+            }
+        }
+    }
+
+    /// The app was opened again while it runs: its Dock icon, the Finder, Spotlight, `open`. With a
+    /// window open that comes forward. Without one, the running machines get their windows back, as
+    /// one of them may be waiting for someone (a password at its login screen). With none running there
+    /// is nothing to bring forward but the menu bar item, which someone who opens the app a second time
+    /// may not have found: they get the app's settings.
     ///
     /// While a machine is in Seamless Mode, its guest's windows are the app's: the Dock icon opens the
     /// guest's Start menu, as the Windows key would.
@@ -31,8 +58,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return false
         }
         // A hidden app has its windows too, and gets them back by being shown again.
-        guard !sender.isHidden, !DockPresence.shared.hasWindows else { return true }
-        AppModel.shared.windows.showAppSettings()
+        if sender.isHidden {
+            guard !DockPresence.shared.hasWindows else { return true }
+            sender.unhide(nil)
+        }
+        guard !DockPresence.shared.hasWindows else { return true }
+        let running = AppModel.shared.activeMachines
+        if running.isEmpty {
+            AppModel.shared.windows.showAppSettings()
+        } else {
+            for machine in running {
+                AppModel.shared.windows.showMachine(machine.id)
+            }
+        }
         return false
     }
 

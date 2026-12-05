@@ -195,3 +195,19 @@ find_capability_profile() {
 is_release_version() {
     [[ $1 =~ '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$' ]]
 }
+
+# The guest agent runs inside macOS guests, not on the host: it is built for the oldest macOS a guest
+# may run, not for the app's own. The package says macOS 27 for everything, and an agent built that way
+# stops at once on macOS 15 (dyld: "Abort trap: 6"). It has a build folder of its own, so that the
+# helpers' folder keeps the tctl built for the host.
+guest_agent_minimum=14.0
+
+# Builds the guest agent in configuration $1 (debug or release) and sets `REPLY` to its path. Further
+# arguments go to swift build, such as --quiet.
+build_guest_agent() {
+    local configuration=$1; shift
+    local options=(-c $configuration --package-path "$root/Packages/SwiftVMKit" --product tctl-agent
+        --scratch-path "$root/.build/guest-agent" --triple arm64-apple-macosx$guest_agent_minimum)
+    swift build $options "$@" >&2
+    REPLY=$(swift build $options --show-bin-path)/tctl-agent
+}

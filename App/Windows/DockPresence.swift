@@ -56,8 +56,8 @@ final class DockPresence: NSObject {
         Self.wantsDockIcon(for: NSApp.windows.map(WindowFacts.init))
     }
 
-    /// Whether the app is to stay in the Dock whatever windows it has: while a machine is in Seamless
-    /// Mode, its Dock icon opens the guest's Start menu.
+    /// Whether the app is to stay in the Dock whatever windows it has: while a machine runs, to be
+    /// reopened from there, and while one is in Seamless Mode, whose Dock icon opens the guest's Start menu.
     var keepsDockIcon: () -> Bool = { false }
 
     private var isUpdatePending = false

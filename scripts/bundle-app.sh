@@ -1,11 +1,13 @@
 #!/bin/zsh
 # Puts the app together from what `swift build` has made, and signs it. scripts/build.sh and
 # scripts/run-dev.sh call this; there is rarely a reason to run it by hand.
-#   scripts/bundle-app.sh --products <folder> --helpers <folder> --output <app> [--development]
+#   scripts/bundle-app.sh --products <folder> --helpers <folder> --agent <file> --output <app> [--development]
 #
 #   --products      where the build put the app's program, TESSERaCT, with SwiftVMKit_Installers.bundle
 #                   and Sparkle.framework
-#   --helpers       where the build of Packages/SwiftVMKit put tctl and tctl-agent
+#   --helpers       where the build of Packages/SwiftVMKit put tctl
+#   --agent         the guest agent, tctl-agent, which build_guest_agent in scripts/common.sh builds for
+#                   the macOS of guests rather than the host's
 #   --output        the app to make. A copy of TESSERaCT that is there is replaced, unless it is running
 #   --development   make the development copy, "TESSERaCT Dev": an app of its own to macOS, which keeps
 #                   its machines apart from the app's (AppIdentity in Packages/SwiftVMKit)
@@ -35,12 +37,13 @@ set -euo pipefail
 root=${0:A:h:h}
 source "$root/scripts/common.sh"
 
-products="" helpers="" output="" qemu="" development=false
+products="" helpers="" agent="" output="" qemu="" development=false
 version="" build_number="" sparkle_feed_url="" sparkle_public_key="" timestamp=--timestamp=none
 while (( $# )); do
     case $1 in
         --products) products=${2:?}; shift 2 ;;
         --helpers) helpers=${2:?}; shift 2 ;;
+        --agent) agent=${2:?}; shift 2 ;;
         --output) output=${2:?}; shift 2 ;;
         --development) development=true; shift ;;
         --qemu) qemu=${2:?}; shift 2 ;;
@@ -49,14 +52,14 @@ while (( $# )); do
         --sparkle-feed-url) sparkle_feed_url=${2:?}; shift 2 ;;
         --sparkle-public-key) sparkle_public_key=${2:?}; shift 2 ;;
         --timestamp) timestamp=--timestamp; shift ;;
-        *) fail "Usage: scripts/bundle-app.sh --products <folder> --helpers <folder> --output <app> [--development]" ;;
+        *) fail "Usage: scripts/bundle-app.sh --products <folder> --helpers <folder> --agent <file> --output <app> [--development]" ;;
     esac
 done
 [[ -z $sparkle_feed_url$sparkle_public_key || ( -n $sparkle_feed_url && -n $sparkle_public_key ) ]] \
     || fail "--sparkle-feed-url and --sparkle-public-key go together: an app that knows where its updates are has to be able to check them."
-[[ -n $products && -n $helpers && $output == *.app ]] \
-    || fail "Usage: scripts/bundle-app.sh --products <folder> --helpers <folder> --output <app> [--development]"
-for built in "$products/TESSERaCT" "$products/SwiftVMKit_Installers.bundle" "$products/Sparkle.framework" "$helpers/tctl" "$helpers/tctl-agent"; do
+[[ -n $products && -n $helpers && -n $agent && $output == *.app ]] \
+    || fail "Usage: scripts/bundle-app.sh --products <folder> --helpers <folder> --agent <file> --output <app> [--development]"
+for built in "$products/TESSERaCT" "$products/SwiftVMKit_Installers.bundle" "$products/Sparkle.framework" "$helpers/tctl" "$agent"; do
     [[ -e $built ]] || fail "$built isn't there. Build first: scripts/build.sh, or swift run TESSERaCT."
 done
 [[ -z $qemu || ( -x $qemu/bin/qemu-system-aarch64 && -f $qemu/lib/libTESSERaCTDisplay.dylib ) ]] \
@@ -89,7 +92,8 @@ contents=$app/Contents
 mkdir -p "$contents/MacOS" "$contents/Helpers" "$contents/Resources" "$contents/Frameworks"
 
 cp "$products/TESSERaCT" "$contents/MacOS/TESSERaCT"
-cp "$helpers/tctl" "$helpers/tctl-agent" "$contents/Helpers/"
+cp "$helpers/tctl" "$contents/Helpers/"
+cp "$agent" "$contents/Helpers/tctl-agent"
 if [[ -n $qemu ]]; then
     # Code in Helpers, where only code may be; the firmware and the licences with the resources.
     mkdir -p "$contents/Helpers/QEMU" "$contents/Resources/QEMU"

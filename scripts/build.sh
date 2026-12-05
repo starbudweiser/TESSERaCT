@@ -32,7 +32,8 @@ check_replaceable "$app"
 
 swift build -c $configuration --product TESSERaCT
 swift build -c $configuration --package-path Packages/SwiftVMKit --product tctl
-swift build -c $configuration --package-path Packages/SwiftVMKit --product tctl-agent
+build_guest_agent $configuration
+agent=$REPLY
 qemu=()
 if [[ ${TESSERACT_QEMU:-} != - ]]; then
     qemu_folder=$("$root/scripts/build-qemu.sh")
@@ -40,7 +41,7 @@ if [[ ${TESSERACT_QEMU:-} != - ]]; then
 fi
 "$root/scripts/bundle-app.sh" --output "$app" $qemu \
     --products "$(swift build -c $configuration --show-bin-path)" \
-    --helpers "$(swift build -c $configuration --package-path Packages/SwiftVMKit --show-bin-path)" > /dev/null
+    --helpers "$(swift build -c $configuration --package-path Packages/SwiftVMKit --show-bin-path)" --agent "$agent" > /dev/null
 
 print "App: $app"
 print "CLI: $app/Contents/Helpers/tctl"

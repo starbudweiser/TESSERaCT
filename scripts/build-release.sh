@@ -51,7 +51,8 @@ check_replaceable "$app"
 
 swift build -c release --product TESSERaCT
 swift build -c release --package-path Packages/SwiftVMKit --product tctl
-swift build -c release --package-path Packages/SwiftVMKit --product tctl-agent
+build_guest_agent release
+agent=$REPLY
 if [[ -n ${TESSERACT_QEMU:-} ]]; then
     qemu=${TESSERACT_QEMU:a}
 else
@@ -65,6 +66,7 @@ fi
 "$root/scripts/bundle-app.sh" --output "$app" \
     --products "$(swift build -c release --show-bin-path)" \
     --helpers "$(swift build -c release --package-path Packages/SwiftVMKit --show-bin-path)" \
+    --agent "$agent" \
     $bundle_options > /dev/null
 
 if ! $no_image; then

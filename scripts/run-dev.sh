@@ -44,7 +44,8 @@ if [[ -z $products ]]; then
     products=$(swift build --show-bin-path)
 fi
 swift build --quiet --package-path Packages/SwiftVMKit --product tctl
-swift build --quiet --package-path Packages/SwiftVMKit --product tctl-agent
+build_guest_agent debug --quiet
+agent=$REPLY
 helpers=$(swift build --package-path Packages/SwiftVMKit --show-bin-path)
 qemu=()
 if [[ ${TESSERACT_QEMU:-} != - ]]; then
@@ -58,7 +59,7 @@ tool=$app/Contents/Helpers/tctl
 # The new copy is put together before the old one is asked to leave. If that fails, over a certificate
 # that has run out for one, the copy that is open stays open.
 staged="$root/.build/staged/${app:t}"
-"$root/scripts/bundle-app.sh" --products "$products" --helpers "$helpers" --output "$staged" --development $qemu > /dev/null
+"$root/scripts/bundle-app.sh" --products "$products" --helpers "$helpers" --agent "$agent" --output "$staged" --development $qemu > /dev/null
 
 running_from "$app"
 if (( ${#reply} )); then
