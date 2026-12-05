@@ -460,8 +460,8 @@ public final class VMLibrary {
             if !isRemoved {
                 let oldLocation = (original.path as NSString).abbreviatingWithTildeInPath
                 machine.notice = VMErrorInfo(
-                    title: String(localized: "“\(machine.name)” was moved, but its old files are still there"),
-                    message: String(localized: "They couldn't be removed from \(oldLocation). The virtual machine no longer uses them, and you can delete them.")
+                    title: ErrorText.localized("“\(machine.name)” was moved, but its old files are still there"),
+                    message: ErrorText.localized("They couldn't be removed from \(oldLocation). The virtual machine no longer uses them, and you can delete them.")
                 )
             }
         }

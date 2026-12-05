@@ -186,7 +186,7 @@ public final class USBPassthrough {
                 // device after all.
                 try? await Task.sleep(for: settlingTime)
                 guard devices.contains(where: { $0.id == device.id }), holder(of: device.id) == nil, machine.state == .running else { return }
-                machine.lastError = VMErrorInfo(title: String(localized: "Couldn't attach “\(device.name)” to “\(machine.name)”"), message: error.localizedDescription)
+                machine.lastError = VMErrorInfo(title: ErrorText.localized("Couldn't attach “\(device.name)” to “\(machine.name)”"), message: error.localizedDescription)
             }
         }
     }

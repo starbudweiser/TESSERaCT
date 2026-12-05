@@ -576,6 +576,17 @@ extension AppModel {
 
     // MARK: Streams
 
+    /// A stream is served after its request was answered, and is for an agent all the same: both
+    /// answer in English.
+    func openStreamForAgent(_ request: ControlRequest) async -> (response: ControlResponse, stream: ControlServer.Stream?) {
+        let opened = await ErrorText.$isForAgents.withValue(true) { await openStream(request) }
+        guard let serve = opened.stream else { return opened }
+        let inEnglish: ControlServer.Stream = { connection in
+            await ErrorText.$isForAgents.withValue(true) { await serve(connection) }
+        }
+        return (opened.response, inEnglish)
+    }
+
     /// Answers a request that turns its connection into a byte stream. With a yes comes what serves the
     /// stream once the answer has gone out.
     func openStream(_ request: ControlRequest) async -> (response: ControlResponse, stream: ControlServer.Stream?) {
@@ -1414,7 +1425,7 @@ extension AppModel {
         do {
             try machine.updateConfiguration(body)
         } catch {
-            machine.lastError = VMErrorInfo(title: String(localized: "Couldn't change “\(machine.name)”"), message: error.localizedDescription)
+            machine.lastError = VMErrorInfo(title: ErrorText.localized("Couldn't change “\(machine.name)”"), message: error.localizedDescription)
         }
     }
 
