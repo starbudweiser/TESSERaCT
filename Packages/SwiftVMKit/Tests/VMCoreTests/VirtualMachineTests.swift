@@ -141,6 +141,34 @@ private final class FakeProvider: VMBackendProvider {
         #expect(provider.backend.starts.count == 1)
     }
 
+    @Test func aStartThatWouldTakeTooMuchMemoryIsRefused() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = VMLibrary(rootDirectory: directory.appending(path: "library"))
+        library.backendProvider = provider
+        library.runningMemoryBudget = 16 << 30
+        func add(_ name: String, gigabytes: UInt64) throws -> VirtualMachine {
+            let configuration = VMConfiguration(name: name, os: GuestOS(family: .macOS), cpuCount: 2, memorySize: gigabytes << 30, disks: [])
+            let machine = try library.add(VMBundle.create(at: library.availableBundleURL(forName: name), configuration: configuration))
+            machine.isHostLocked = { false }
+            return machine
+        }
+        let first = try add("First", gigabytes: 8)
+        let second = try add("Second", gigabytes: 8)
+        let third = try add("Third", gigabytes: 4)
+
+        await first.start()
+        await second.start()
+        #expect(second.state == .running)
+        await third.start()
+        #expect(third.state == .stopped)
+        #expect(third.lastError != nil)
+
+        // A suspended machine holds no memory any more.
+        await second.suspend()
+        await third.start()
+        #expect(third.state == .running)
+    }
+
     @Test func aRunningMachineWhoseBundleIsDeletedIsKeptUntilItStops() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let library = VMLibrary(rootDirectory: directory.appending(path: "library"))

@@ -415,6 +415,7 @@
 "Not Available" = "No disponibles";
 "Not Running" = "Inactivas";
 "Not added" = "No añadido";
+"Not enough memory to start “%@”" = "No hay memoria suficiente para iniciar “%@”";
 "Not installed" = "No instalado";
 "Not open" = "No abierto";
 "Not updated yet" = "Aún sin actualizar";
@@ -661,6 +662,7 @@
 "The image release has invalid or incompatible download metadata. Try again later." = "La publicación de la imagen tiene metadatos de descarga no válidos o incompatibles. Inténtalo de nuevo más tarde.";
 "The machine restarts when it is done." = "La máquina se reinicia cuando termina.";
 "The machine restarts when they are done." = "La máquina se reinicia cuando terminan.";
+"The machines already up (%@) take %@ GB. With this one, they would take %@ GB, more than the %@ GB allowed. Shut one of them down first." = "Las máquinas ya encendidas (%1$@) ocupan %2$@ GB. Con esta, ocuparían %3$@ GB, más de los %4$@ GB permitidos. Apaga una de ellas primero.";
 "The microphone will be off the next time this virtual machine starts." = "El micrófono estará desactivado la próxima vez que se inicie esta máquina virtual.";
 "The microphone will be on the next time this virtual machine starts." = "El micrófono estará activado la próxima vez que se inicie esta máquina virtual.";
 "The name of the virtual machine, its system, and where it is kept." = "El nombre de la máquina virtual, su sistema y dónde se guarda.";

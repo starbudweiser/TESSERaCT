@@ -132,3 +132,5 @@
 "The recovery system is moved to the end of the disk, so that the startup volume gets the new space." = "The recovery system is moved to the end of the disk, so that the startup volume gets the new space.";
 "The disk is larger, but the startup volume didn't grow: moving the recovery system takes at least %@ of new space. Make the disk larger again." = "The disk is larger, but the startup volume didn't grow: moving the recovery system takes at least %@ of new space. Make the disk larger again.";
 "The disk is larger, but the startup volume didn't grow: the disk isn't laid out the way macOS makes it. Add a volume in the new space with Disk Utility." = "The disk is larger, but the startup volume didn't grow: the disk isn't laid out the way macOS makes it. Add a volume in the new space with Disk Utility.";
+"Not enough memory to start “%@”" = "Not enough memory to start “%@”";
+"The machines already up (%@) take %@ GB. With this one, they would take %@ GB, more than the %@ GB allowed. Shut one of them down first." = "The machines already up (%@) take %@ GB. With this one, they would take %@ GB, more than the %@ GB allowed. Shut one of them down first.";

@@ -75,6 +75,9 @@ public final class VirtualMachine: Identifiable {
     @ObservationIgnored public var isHostLocked: @MainActor () -> Bool = { HostSession.isScreenLocked }
     /// Asked before every start. While it says no, starting does nothing and the machine stays as it is.
     @ObservationIgnored public var isStartAllowed: @MainActor () -> Bool = { true }
+    /// Asked before every start: why this machine may not start now for lack of memory, or nil. The
+    /// library says no when the machines already up would take too much of the Mac's memory with it.
+    @ObservationIgnored public var memoryRefusal: @MainActor (VirtualMachine) -> VMErrorInfo? = { _ in nil }
     /// The time zone this Mac is in, by its name in the time zone database.
     @ObservationIgnored public var hostTimeZone: @MainActor () -> String = { TimeZone.current.identifier }
 
@@ -797,6 +800,10 @@ public final class VirtualMachine: Identifiable {
     /// - Parameter carryingOn: The guest goes back to what it was doing a moment ago, after a snapshot.
     private func performStart(inRecovery: Bool = false, carryingOn: Bool = false) async {
         guard state == .stopped || state == .suspended, isStartAllowed() else { return }
+        if let refusal = memoryRefusal(self) {
+            lastError = refusal
+            return
+        }
         let restoring = state == .suspended && bundle.hasSavedState
         lastError = nil
         state = restoring ? .restoring : .starting

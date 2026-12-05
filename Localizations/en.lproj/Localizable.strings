@@ -415,6 +415,7 @@
 "Not Available" = "Not Available";
 "Not Running" = "Not Running";
 "Not added" = "Not added";
+"Not enough memory to start “%@”" = "Not enough memory to start “%@”";
 "Not installed" = "Not installed";
 "Not open" = "Not open";
 "Not updated yet" = "Not updated yet";
@@ -661,6 +662,7 @@
 "The image release has invalid or incompatible download metadata. Try again later." = "The image release has invalid or incompatible download metadata. Try again later.";
 "The machine restarts when it is done." = "The machine restarts when it is done.";
 "The machine restarts when they are done." = "The machine restarts when they are done.";
+"The machines already up (%@) take %@ GB. With this one, they would take %@ GB, more than the %@ GB allowed. Shut one of them down first." = "The machines already up (%@) take %@ GB. With this one, they would take %@ GB, more than the %@ GB allowed. Shut one of them down first.";
 "The microphone will be off the next time this virtual machine starts." = "The microphone will be off the next time this virtual machine starts.";
 "The microphone will be on the next time this virtual machine starts." = "The microphone will be on the next time this virtual machine starts.";
 "The name of the virtual machine, its system, and where it is kept." = "The name of the virtual machine, its system, and where it is kept.";

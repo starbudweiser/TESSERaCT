@@ -164,6 +164,10 @@ extension AppModel {
         switch request.command {
         case .start:
             await machine.start()
+            if let error = machine.lastError {
+                machine.lastError = nil
+                return .failure("\(error.title): \(error.message)")
+            }
         case .stop:
             let request = await shutDown(machine)
             // The machine goes back to running when the guest doesn't act on the request.

@@ -62,6 +62,15 @@ public final class VMLibrary {
     /// Whether machines may start. The app turns this off once it has agreed to quit: a machine that
     /// came up after that would lose its power with the app, and nobody would have been asked.
     @ObservationIgnored public var allowsStarting = true
+    /// How much memory the machines that are up may take together, in bytes. A start that would go past
+    /// it is refused, so that the Mac keeps room for its own work. A machine alone is always allowed.
+    /// Set with the user default `maxRunningMachinesMemoryGB` (16 when unset, 0 for no limit).
+    @ObservationIgnored public var runningMemoryBudget: UInt64? = {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: "maxRunningMachinesMemoryGB") != nil else { return 16 << 30 }
+        let gigabytes = defaults.integer(forKey: "maxRunningMachinesMemoryGB")
+        return gigabytes > 0 ? UInt64(gigabytes) << 30 : nil
+    }()
     /// The disks that are connected, by their identifiers. A machine that is missing from a disk that
     /// is connected is gone; one on a disk that isn't is only away.
     @ObservationIgnored var mountedVolumeIdentifiers: @MainActor () -> Set<String> = {
@@ -537,6 +546,26 @@ public final class VMLibrary {
         machine.onGuestWindowsChange = { [weak self] machine in self?.onGuestWindowsChange?(machine) }
         machine.sharedFoldersPlace = { [weak self] machine in self?.sharedFoldersPlace?(machine) }
         machine.isStartAllowed = { [weak self] in self?.allowsStarting ?? true }
+        machine.memoryRefusal = { [weak self] machine in self?.memoryRefusal(starting: machine) }
+    }
+
+    /// Why `machine` may not start now: the machines already up and it would take more memory together
+    /// than `runningMemoryBudget`. Suspended and stopped machines hold none.
+    private func memoryRefusal(starting machine: VirtualMachine) -> VMErrorInfo? {
+        guard let budget = runningMemoryBudget else { return nil }
+        let others = machines.filter { $0.id != machine.id && $0.state != .stopped && $0.state != .suspended }
+        guard !others.isEmpty else { return nil }
+        let inUse = others.reduce(UInt64(0)) { $0 + $1.configuration.memorySize }
+        let total = inUse + machine.configuration.memorySize
+        guard total > budget else { return nil }
+        let gigabytes = { (bytes: UInt64) in String((Double(bytes) / Double(1 << 30) * 10).rounded() / 10).replacingOccurrences(of: ".0", with: "") }
+        let names = others.map { "“\($0.name)”" }.formatted(.list(type: .and))
+        return VMErrorInfo(
+            title: ErrorText.localized("Not enough memory to start “\(machine.name)”"),
+            message: ErrorText.localized(
+                "The machines already up (\(names)) take \(gigabytes(inUse)) GB. With this one, they would take \(gigabytes(total)) GB, more than the \(gigabytes(budget)) GB allowed. Shut one of them down first."
+            )
+        )
     }
 
     /// What the index says of a machine is what is shown of it while its disk is away, so it is kept
