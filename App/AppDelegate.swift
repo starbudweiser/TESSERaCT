@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DockPresence.shared.keepsDockIcon = { !AppModel.shared.seamlessMachineIDs.isEmpty }
         DockPresence.shared.start()
         AppAppearance.apply()
+        MenuBarRightClick.install()
         SilentLaunch.shared.start { UpdateService.shared.start() }
         // Looks for new systems in the background, at most once a day.
         DiscoveryService.shared.start()
