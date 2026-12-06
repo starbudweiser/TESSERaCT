@@ -23,6 +23,8 @@ struct MachineView: View {
     /// The last of those the window took. Kept here, as the display's view is made anew whenever the
     /// machine pauses or resumes, and a window the user has resized since stays as it is.
     @State private var appliedSharpFit = AppliedFit()
+    /// Whether files from the Finder are being dragged over the window.
+    @State private var isDropTargeted = false
 
     var body: some View {
         ZStack {
@@ -35,6 +37,16 @@ struct MachineView: View {
             } else {
                 content
             }
+        }
+        .overlay {
+            if isDropTargeted && GuestDrop.accepts(machine) {
+                Rectangle()
+                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                    .allowsHitTesting(false)
+            }
+        }
+        .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
+            GuestDrop.handle(providers, for: machine)
         }
         .frame(minWidth: 640, minHeight: 400)
         .navigationTitle(machine.name)

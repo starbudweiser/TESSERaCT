@@ -274,3 +274,4 @@
 "%@ — Snapshots" = "%@ — Instantanés";
 "Couldn't open “%@”" = "Impossible d'ouvrir « %@ »";
 "Choose" = "Choisir";
+"Couldn't copy to the desktop of “%@”" = "Impossible de copier sur le bureau de « %@ »";

@@ -178,6 +178,7 @@
 "Couldn't change ~/.ssh/config" = "No se pudo cambiar ~/.ssh/config";
 "Couldn't change “%@”" = "No se pudo cambiar “%@”";
 "Couldn't compress the disk of “%@”" = "No se pudo comprimir el disco de “%@”";
+"Couldn't copy to the desktop of “%@”" = "No se pudo copiar en el escritorio de “%@”";
 "Couldn't create the virtual network %@ (vmnet error %lld). Another app may be using this address range." = "No se pudo crear la red virtual %1$@ (error de vmnet %2$lld). Puede que otra app esté usando este rango de direcciones.";
 "Couldn't delete %lld virtual machines" = "No se pudieron eliminar %lld máquinas virtuales";
 "Couldn't delete a virtual machine" = "No se pudo eliminar una máquina virtual";

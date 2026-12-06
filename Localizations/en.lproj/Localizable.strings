@@ -178,6 +178,7 @@
 "Couldn't change ~/.ssh/config" = "Couldn't change ~/.ssh/config";
 "Couldn't change “%@”" = "Couldn't change “%@”";
 "Couldn't compress the disk of “%@”" = "Couldn't compress the disk of “%@”";
+"Couldn't copy to the desktop of “%@”" = "Couldn't copy to the desktop of “%@”";
 "Couldn't create the virtual network %@ (vmnet error %lld). Another app may be using this address range." = "Couldn't create the virtual network %@ (vmnet error %lld). Another app may be using this address range.";
 "Couldn't delete %lld virtual machines" = "Couldn't delete %lld virtual machines";
 "Couldn't delete a virtual machine" = "Couldn't delete a virtual machine";
