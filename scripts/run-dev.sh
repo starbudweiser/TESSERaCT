@@ -81,8 +81,12 @@ if "$tool" list > /dev/null 2>&1; then
 fi
 
 # What the copy prints. Launch Services starts it, so it doesn't have this terminal by itself.
-output=$root/.build/tctl-dev.out.log
-errors=$root/.build/tctl-dev.err.log
+# Not in .build: launchd opens these files itself, and macOS refuses to start the app at all
+# ("Operation not permitted", -10810) when the checkout is on an external disk.
+logs="$HOME/Library/Logs/TESSERaCT Dev"
+mkdir -p "$logs"
+output=$logs/tctl-dev.out.log
+errors=$logs/tctl-dev.err.log
 : > "$output"
 : > "$errors"
 opener=(/usr/bin/open -n --stdout "$output" --stderr "$errors")
