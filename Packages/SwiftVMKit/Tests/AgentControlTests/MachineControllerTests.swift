@@ -23,6 +23,8 @@ private final class FakeMachine: ControlledMachine {
     /// What each frame's pixels are, so that a test can have the screen change.
     var pixel: UInt8 = 0
     var changesEveryFrame = false
+    /// Has the screen change when the mouse or a key is used.
+    var reactsToInput = false
     var treeReads = 0
 
     /// A picture to show instead of one colour.
@@ -39,10 +41,12 @@ private final class FakeMachine: ControlledMachine {
 
     func pointer(_ request: GuestPointer) async throws {
         pointers.append(request)
+        if reactsToInput { pixel &+= 1 }
     }
 
     func press(_ keys: GuestJob.Keys) async throws {
         self.keys.append(keys)
+        if reactsToInput { pixel &+= 1 }
         if keys.keys == ["shift"], !staysOff { isDisplayOff = false }
     }
 
@@ -93,6 +97,26 @@ private let editor = #"""
 
 @MainActor
 @Suite struct MachineControllerTests {
+    @Test func aClickOrAKeyThatChangesNothingIsSaidSo() async {
+        let machine = FakeMachine()
+        let controller = MachineController(machine: machine, readText: { _ in [] })
+        let deaf = await controller.perform(ControlCall(steps: [ControlStep(.key, keys: ["Return"])]))
+        #expect(deaf.results.first?.note == MachineController.noEffect)
+        machine.reactsToInput = true
+        let heard = await controller.perform(ControlCall(steps: [ControlStep(.key, keys: ["Return"])]))
+        #expect(heard.results.first?.note == nil)
+    }
+
+    @Test func aBlinkingCaretIsNoChange() {
+        let blank = ScreenFrame(width: 40, height: 4, bytesPerRow: 160, pixels: Data(count: 640))
+        var caret = blank
+        for row in 0..<4 { caret.pixels[row * 160 + 80] = 255 }
+        #expect(!caret.visiblyDiffers(from: blank))
+        var dot = caret
+        for column in 4..<10 { dot.pixels[column * 4] = 255 }
+        #expect(dot.visiblyDiffers(from: caret))
+    }
+
     private func look(_ controller: MachineController, _ step: ControlStep = ControlStep(.look)) async throws -> ControlLook {
         let outcome = await controller.perform(ControlCall(steps: [step]))
         return try #require(outcome.results.first?.look, "\(outcome.text)")

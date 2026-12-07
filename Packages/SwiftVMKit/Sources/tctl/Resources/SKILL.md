@@ -91,6 +91,15 @@ tctl control box set 'Search' 'cats' --then key Return --then wait --then look
   For `wait --id` and `--id-gone`, pass the id without the `#` prefix; time-outs end with status 124.
 - A number is checked before it is used. If its element has gone, or several alike have changed, that is an
   error, never a click somewhere else. Then look again.
+- `click`, `drag`, `type` and `key` that change nothing on the screen within 1.5 s say so:
+  `warning: nothing on the screen changed…`. The exit status stays 0 and `--then` steps carry on, so read
+  what a chain printed. Check with `look --image` before going on or repeating.
+- **Clicks and keys never need anything allowed in the guest**, and no `allow` or password: they are the
+  machine's own mouse and keyboard. A note that the guest tools may not "read the screen, or act on it" is
+  about the accessibility list only: the list is then read from the pixels (`ocr`) and acting still works.
+- When a button doesn't react: `look --image`. Is it greyed out? A dialog's default button often is until
+  its field is filled, so `Return` does nothing there (a Keychain prompt wants its password first;
+  `Escape` or its refuse button leaves it). Never type a password you weren't given for this.
 - After a failure or a time-out, **look before you repeat**: the action may have happened.
 - On macOS the shortcut modifier is `cmd`, elsewhere `ctrl`. `cmd` is the Windows key on Windows.
 - At a login screen: `tctl control box look`, then click the field, type the password, press `Return`.

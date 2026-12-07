@@ -175,12 +175,19 @@ final class MachineDesk {
         guard (0..<size.width).contains(x), (0..<size.height).contains(y) else {
             throw MachineDeskError.invalid("(\(x), \(y)) isn't on the screen, which is \(size.width) by \(size.height).")
         }
-        // The middle of the pixel, in the view's own points, which count upwards.
-        let bounds = view.bounds
-        let inView = NSPoint(
-            x: (Double(x) + 0.5) / Double(size.width) * bounds.width, y: (1 - (Double(y) + 0.5) / Double(size.height)) * bounds.height
+        return view.convert(Self.point(x, y, of: size, in: view.bounds), to: nil)
+    }
+
+    /// The middle of a display's pixel, in the points of a view of these bounds, which count upwards.
+    /// The view shows a display whole and in its own proportions, in the middle, with bars where the
+    /// two shapes differ: a pixel is counted within what is shown, not within the view.
+    nonisolated static func point(_ x: Int, _ y: Int, of size: (width: Int, height: Int), in bounds: CGRect) -> CGPoint {
+        let scale = min(bounds.width / Double(size.width), bounds.height / Double(size.height))
+        let (width, height) = (Double(size.width) * scale, Double(size.height) * scale)
+        return CGPoint(
+            x: bounds.minX + (bounds.width - width) / 2 + (Double(x) + 0.5) * scale,
+            y: bounds.minY + (bounds.height + height) / 2 - (Double(y) + 0.5) * scale
         )
-        return view.convert(inView, to: nil)
     }
 
     /// Brings the pointer to `place` the way a hand does: from a little way off. A pointer that

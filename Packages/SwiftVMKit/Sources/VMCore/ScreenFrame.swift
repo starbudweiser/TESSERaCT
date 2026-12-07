@@ -105,6 +105,31 @@ public struct ScreenFrame: Sendable {
         }
     }
 
+    /// Whether something other than a blinking caret differs from `earlier`: changed pixels that span
+    /// more columns than a caret is wide. Every pixel is compared, as one typed dot is only a few.
+    public func visiblyDiffers(from earlier: ScreenFrame) -> Bool {
+        guard width == earlier.width, height == earlier.height, bytesPerRow == earlier.bytesPerRow else { return true }
+        return pixels.withUnsafeBytes { now in
+            earlier.pixels.withUnsafeBytes { then in
+                var left = width, right = -1
+                for row in 0..<height {
+                    let start = row * bytesPerRow
+                    guard start + width * 4 <= min(now.count, then.count) else { break }
+                    if memcmp(now.baseAddress! + start, then.baseAddress! + start, width * 4) == 0 { continue }
+                    for column in 0..<width
+                    where now.load(fromByteOffset: start + column * 4, as: UInt32.self) != then.load(fromByteOffset: start + column * 4, as: UInt32.self) {
+                        left = min(left, column)
+                        right = max(right, column)
+                        if right - left >= Self.caretWidth { return true }
+                    }
+                }
+                return false
+            }
+        }
+    }
+
+    private static let caretWidth = 5
+
     /// How many of two samples' pixels differ. A blinking caret or a clock changes a handful; anything a
     /// person would call the screen changing, more.
     public static func difference(between first: [UInt32], and second: [UInt32]) -> Int {

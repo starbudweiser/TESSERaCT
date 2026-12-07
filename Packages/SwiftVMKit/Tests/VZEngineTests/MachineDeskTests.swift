@@ -24,4 +24,16 @@ import VMCore
         #expect(Array(pixels[0..<3]) == [255, 0, 0])
         #expect(Array(pixels[4..<7]) == [0, 0, 255])
     }
+
+    @Test func aPlaceIsCountedWithinThePictureAndNotItsBars() {
+        // A 16:9 display in a 16:10 view is shown 1280 by 720, with a bar of 40 above and below.
+        let view = CGRect(x: 0, y: 0, width: 1280, height: 800)
+        let top = MachineDesk.point(0, 0, of: (1920, 1080), in: view)
+        let bottom = MachineDesk.point(1919, 1079, of: (1920, 1080), in: view)
+        #expect(abs(top.x - 1.0 / 3) < 0.001 && abs(top.y - (760 - 1.0 / 3)) < 0.001)
+        #expect(abs(bottom.x - (1280 - 1.0 / 3)) < 0.001 && abs(bottom.y - (40 + 1.0 / 3)) < 0.001)
+        // A narrower display has its bars at the sides.
+        let narrow = MachineDesk.point(0, 0, of: (1024, 768), in: view)
+        #expect(abs(narrow.x - (640.0 - 1024 * 800 / 768 / 2 + 800.0 / 768 / 2)) < 0.001)
+    }
 }

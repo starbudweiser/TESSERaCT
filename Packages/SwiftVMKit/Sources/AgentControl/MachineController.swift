@@ -80,6 +80,8 @@ public final class MachineController {
     /// A screen that didn't change for this long is taken to have settled.
     private static let quiet: Duration = .milliseconds(120)
     private static let settlePatience: Duration = .seconds(1)
+    /// How long what was clicked or typed gets to show on the screen.
+    private static let effectPatience: Duration = .milliseconds(1500)
     /// As many of the pixels compared as may change on a screen that is at rest: a caret, a clock.
     private static let restlessPixels = 40
 
@@ -125,7 +127,32 @@ public final class MachineController {
         return result
     }
 
+    /// A click or a key that changed nothing most likely missed, and the guest has no way to say so.
+    /// It is told to whoever asked, rather than passing for done.
     private func carryOut(_ step: ControlStep) async throws -> ControlStepResult {
+        let expectsEffect = [.click, .drag, .type, .key].contains(step.action)
+        let before = expectsEffect ? try? await machine.frame() : nil
+        var result = try await act(on: step)
+        if let before, try await !changes(from: before) {
+            result.note = [result.note, Self.noEffect].compactMap { $0 }.joined(separator: "\n")
+        }
+        return result
+    }
+
+    static let noEffect = "warning: nothing on the screen changed, so this may have had no effect. Look before you carry on."
+
+    private func changes(from before: ScreenFrame) async throws -> Bool {
+        let deadline = clock.now + Self.effectPatience
+        while true {
+            // A display that went off or came on is a change too.
+            guard let now = try? await machine.frame() else { return true }
+            if now.visiblyDiffers(from: before) { return true }
+            guard clock.now < deadline else { return false }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    private func act(on step: ControlStep) async throws -> ControlStepResult {
         switch step.action {
         case .look:
             return try await look(step)
