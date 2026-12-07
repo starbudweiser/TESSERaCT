@@ -409,9 +409,14 @@ public struct QEMUCommandLine: Sendable {
     }
 
     public static func imageNode(for image: RemovableImage) -> [String: QMPValue] {
-        [
+        var file: [String: QMPValue] = ["driver": "file", "filename": .string(image.path), "read-only": .bool(image.readOnly)]
+        // Nothing writes to an image that is only read, and a network share refuses the lock QEMU would take.
+        if image.readOnly {
+            file["locking"] = "off"
+        }
+        return [
             "driver": "raw", "node-name": .string(imageNodeName(for: image.id)), "read-only": .bool(image.readOnly),
-            "file": ["driver": "file", "filename": .string(image.path), "read-only": .bool(image.readOnly)],
+            "file": .object(file),
         ]
     }
 
