@@ -27,8 +27,9 @@ public final class GuestScreenView: NSView, GuestRegionView {
     var onRegionChange: ((CGRect?) -> Void)?
     /// Lets go of what such a view draws with.
     var onClose: (() -> Void)?
-    /// The Mac's pointer has come over the view, whether or not its window is the one in front.
-    var onPointerEnter: (() -> Void)?
+    /// Put the guest's pointer out of sight when the Mac's leaves the view: for a guest that draws its
+    /// own into the picture, which would stay where it was left.
+    var parksPointer = false
     /// Send shortcuts such as Command-C to the guest, as the Windows key with C, instead of to the app's
     /// menus. Those macOS itself takes, Command-Tab for one, never come.
     public var capturesSystemKeys = true
@@ -297,7 +298,15 @@ public final class GuestScreenView: NSView, GuestRegionView {
         }
     }
 
-    override public func mouseEntered(with event: NSEvent) { onPointerEnter?() }
+    override public func mouseExited(with event: NSEvent) { parkPointer() }
+
+    /// At the right edge, where all but a column of its pixels is off the screen. Not in a corner, where
+    /// Windows does things when the pointer rests, and not while a button is held, which is a drag.
+    func parkPointer() {
+        guard parksPointer, buttons.isEmpty, displaySize.width > 0, displaySize.height > 0 else { return }
+        client.pointer(x: Int(displaySize.width) - 1, y: Int(displaySize.height) / 2, buttons: buttons)
+        lastPlace = nil
+    }
 
     private func sendPointer(_ event: NSEvent) {
         guard let place = pixel(at: convert(event.locationInWindow, from: nil)) else { return }
@@ -321,6 +330,10 @@ public final class GuestScreenView: NSView, GuestRegionView {
         buttons.remove(.left)
         buttons.remove(.right)
         sendPointer(event)
+        // A drag that ends outside the view has left it already.
+        if !bounds.contains(convert(event.locationInWindow, from: nil)) {
+            parkPointer()
+        }
     }
 
     override public func rightMouseDown(with event: NSEvent) {

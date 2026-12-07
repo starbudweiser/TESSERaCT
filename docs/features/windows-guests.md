@@ -176,7 +176,12 @@ Windows down before taking a snapshot or quitting SwiftVM.
 
 ## Mouse pointer
 
-SwiftVM draws Windows' pointer as the Mac's own: the same shapes Windows uses,
+With graphics acceleration, Windows draws its own pointer, a frame or more behind
+the mouse. Its 3D driver can go on drawing it after being asked to hide it, which
+showed two pointers. As the Mac's pointer leaves the display, SwiftVM puts
+Windows' pointer at the right edge, out of sight.
+
+Without it, SwiftVM draws Windows' pointer as the Mac's own: the same shapes Windows uses,
 including the text, hand and resize pointers that apps give it, moved by the Mac
 at the speed of the Mac's pointer. Windows' display drivers draw the pointer into
 the desktop themselves, a frame or more behind the mouse, so the pointer in a

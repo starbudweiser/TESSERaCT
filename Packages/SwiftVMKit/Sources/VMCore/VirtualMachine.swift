@@ -424,8 +424,11 @@ public final class VirtualMachine: Identifiable {
         canResizeWindowsDisplay = windowsDisplay && configuration.display.adapter == .virtioGPU3D
             && hello.features.contains(GuestFeature.liveDisplayResize)
         backend?.setLiveDisplayResizing(canResizeWindowsDisplay)
-        // The Mac draws the pointer a guest's own display driver can't move at the Mac's speed.
-        agent.handOverPointer(hello.features.contains(GuestFeature.nativePointer))
+        // The Mac draws the pointer a guest's own display driver can't move at the Mac's speed. Not with
+        // the 3D driver: Windows goes on drawing its own there after being told to hide it, which shows
+        // two of them.
+        let draws3D = configuration.engine == .qemu && configuration.display.adapter == .virtioGPU3D
+        agent.handOverPointer(!draws3D && hello.features.contains(GuestFeature.nativePointer))
         if startsAtDisplaySize || windowsDisplay && !configuration.display.automaticallyResizes {
             // A fixed display still needs its mode and DPI applied: no window resize will ask for it.
             let size = startingDisplaySize
@@ -1271,8 +1274,6 @@ public final class VirtualMachine: Identifiable {
             wantedDisplaySize = size
         case .displayResized(let width, let height):
             displaySize = DisplayPixels(width: width, height: height, scale: startingDisplaySize.scale)
-        case .pointerEntered:
-            agent.refreshPointer()
         }
     }
 

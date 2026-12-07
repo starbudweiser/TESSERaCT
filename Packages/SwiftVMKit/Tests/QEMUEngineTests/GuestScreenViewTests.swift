@@ -5,8 +5,9 @@ import Testing
 @testable import QEMUEngine
 
 private final class NoInput: GuestScreenInput, @unchecked Sendable {
+    var places: [[Int]] = []
     func key(_ scancode: UInt16, down: Bool) {}
-    func pointer(x: Int, y: Int, buttons: RFBClient.Buttons) {}
+    func pointer(x: Int, y: Int, buttons: RFBClient.Buttons) { places.append([x, y]) }
     func requestSize(width: Int, height: Int, scale: Double) {}
 }
 
@@ -89,5 +90,18 @@ private final class NoInput: GuestScreenInput, @unchecked Sendable {
         // A shape that isn't one is no cursor at all.
         let empty = GuestCursor(width: 2, height: 1, hotspotX: 0, hotspotY: 0, pixels: Data())
         #expect(GuestScreenView.cursor(for: empty, scale: 1) == nil)
+    }
+
+    /// A guest that draws its own pointer has it put at the right edge as the Mac's leaves.
+    @Test func parksThePointerOnlyWhereAsked() throws {
+        let input = NoInput()
+        let view = GuestScreenView(input: input)
+        let picture = try picture()
+        view.show(picture)
+        view.parkPointer()
+        #expect(input.places.isEmpty)
+        view.parksPointer = true
+        view.parkPointer()
+        #expect(input.places == [[picture.width - 1, picture.height / 2]])
     }
 }

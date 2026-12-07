@@ -114,6 +114,8 @@ public final class QEMUBackend: VMBackend {
         }
         needsDisplayResizeSupport = adapter == .virtioGPU3D && configuration.os.family == .windows
         view.capturesSystemKeys = configuration.keyboard.capturesSystemKeys
+        // Windows draws the pointer into this picture: left behind, it would sit under the Mac's own.
+        view.parksPointer = adapter == .virtioGPU3D && configuration.os.family == .windows
         // Wait for the guest to confirm that its active 3D driver can add modes.
         view.resizesGuest = adapter != .framebuffer && configuration.display.automaticallyResizes && !startsAtDisplaySize
         connectScreen()
@@ -131,7 +133,6 @@ public final class QEMUBackend: VMBackend {
     /// Passes what the display's client hears on to the views, on the main thread. A display that
     /// changes faster than the screen is drawn is drawn once for all of it.
     private func connectScreen() {
-        view.onPointerEnter = { [weak self] in self?.eventHandler?(.pointerEntered) }
         view.onFittingSize = { [weak self] size in
             guard let self else { return }
             if startsAtDisplaySize {
@@ -206,7 +207,6 @@ public final class QEMUBackend: VMBackend {
             return nil
         }
         region.show(pointer: pointer)
-        region.onPointerEnter = { [weak self] in self?.eventHandler?(.pointerEntered) }
         region.capturesSystemKeys = view.capturesSystemKeys
         regionViews.add(region)
         return region
