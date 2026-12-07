@@ -41,6 +41,8 @@ void gst_ios_init(void) { gst_init(NULL, NULL); }
 @property (nonatomic) CGSize requestedSize;
 @property (nonatomic) CGSize sentSize;
 @property (nonatomic) uint8_t buttons;
+@property (nonatomic) BOOL pointerHidden;
+@property (nonatomic) CGPoint pointer;
 @end
 
 // A view of part of the display: a renderer of its own on the same display, which draws the display
@@ -256,7 +258,8 @@ void gst_ios_init(void) { gst_init(NULL, NULL); }
 - (void)pointerAt:(CGPoint)point buttons:(uint8_t)buttons {
     CSInputButton mask = buttons & 7;
     [self.input sendMousePosition:mask absolutePoint:point];
-    [self.display.cursor moveTo:point];
+    self.pointer = point;
+    [self drawPointer];
     // SPICE buttons 6 and 7 are horizontal wheel events despite CocoaSpice's side-button names.
     for (int bit = 0; bit < 7; bit++) {
         uint8_t button = 1 << bit;
@@ -265,6 +268,17 @@ void gst_ios_init(void) { gst_init(NULL, NULL); }
         }
     }
     self.buttons = buttons;
+}
+
+- (void)hidePointer:(BOOL)hidden {
+    self.pointerHidden = hidden;
+    [self drawPointer];
+}
+
+// The display's own copy of the guest's pointer, which moving it also has drawn anew.
+- (void)drawPointer {
+    self.display.cursor.isInhibited = self.pointerHidden;
+    [self.display.cursor moveTo:self.pointer];
 }
 
 - (void)requestSize:(CGSize)size {
@@ -326,6 +340,7 @@ void gst_ios_init(void) { gst_init(NULL, NULL); }
         self.sentSize = CGSizeZero;
         [display addRenderer:self.renderer];
         for (SVMSpiceRegion *region in self.regions.allObjects) [region show:display];
+        if (self.pointerHidden) [self drawPointer];
         [self updateDisplay];
         [self sendRequestedSize];
     });

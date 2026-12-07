@@ -117,6 +117,12 @@ final class SpiceClient: GuestScreenInput, @unchecked Sendable {
         }
     }
 
+    /// Has the display draw no pointer of its own while the Mac draws the guest's.
+    @MainActor func hidePointer(_ hidden: Bool) {
+        guard !closed else { return }
+        runtime.hidePointer?(hidden)
+    }
+
     /// A view of part of the display, drawn on its own. `nil` from a display library that can't draw one.
     @MainActor func makeRegion() -> (any SVMGuestDisplayRegion)? {
         guard !closed else { return nil }

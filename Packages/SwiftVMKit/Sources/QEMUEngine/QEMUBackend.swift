@@ -229,6 +229,7 @@ public final class QEMUBackend: VMBackend {
 
     public func showPointer(_ cursor: GuestCursor?) {
         pointer = cursor
+        spice?.hidePointer(cursor != nil)
         screenViews.forEach { $0.show(pointer: cursor) }
     }
 

@@ -28,6 +28,9 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 /// A new view of part of the display. A library built before there were any doesn't answer.
 - (nullable id<SVMGuestDisplayRegion>)makeRegion;
+/// Whether the Mac draws the guest's pointer, so that the display is to draw no copy of its own. QEMU
+/// never tells a SPICE client that the guest hid its pointer.
+- (void)hidePointer:(BOOL)hidden NS_SWIFT_NAME(hidePointer(_:));
 @end
 
 /// All entry points and callbacks run on the main thread. The library remains loaded while its
