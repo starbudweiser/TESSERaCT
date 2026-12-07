@@ -1271,6 +1271,8 @@ public final class VirtualMachine: Identifiable {
             wantedDisplaySize = size
         case .displayResized(let width, let height):
             displaySize = DisplayPixels(width: width, height: height, scale: startingDisplaySize.scale)
+        case .pointerEntered:
+            agent.refreshPointer()
         }
     }
 

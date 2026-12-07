@@ -131,6 +131,7 @@ public final class QEMUBackend: VMBackend {
     /// Passes what the display's client hears on to the views, on the main thread. A display that
     /// changes faster than the screen is drawn is drawn once for all of it.
     private func connectScreen() {
+        view.onPointerEnter = { [weak self] in self?.eventHandler?(.pointerEntered) }
         view.onFittingSize = { [weak self] size in
             guard let self else { return }
             if startsAtDisplaySize {
@@ -205,6 +206,7 @@ public final class QEMUBackend: VMBackend {
             return nil
         }
         region.show(pointer: pointer)
+        region.onPointerEnter = { [weak self] in self?.eventHandler?(.pointerEntered) }
         region.capturesSystemKeys = view.capturesSystemKeys
         regionViews.add(region)
         return region

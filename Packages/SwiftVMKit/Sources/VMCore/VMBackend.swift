@@ -53,6 +53,8 @@ public enum VMBackendEvent: Sendable {
     case displaySizeWanted(DisplayPixels)
     /// The guest's display is this many pixels now.
     case displayResized(width: Int, height: Int)
+    /// The Mac's pointer has come over a view of the guest's display.
+    case pointerEntered
 }
 
 /// A size of a guest's display, in pixels, and how many of them there are to a point of the window it

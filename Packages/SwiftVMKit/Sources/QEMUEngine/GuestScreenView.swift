@@ -27,6 +27,8 @@ public final class GuestScreenView: NSView, GuestRegionView {
     var onRegionChange: ((CGRect?) -> Void)?
     /// Lets go of what such a view draws with.
     var onClose: (() -> Void)?
+    /// The Mac's pointer has come over the view, whether or not its window is the one in front.
+    var onPointerEnter: (() -> Void)?
     /// Send shortcuts such as Command-C to the guest, as the Windows key with C, instead of to the app's
     /// menus. Those macOS itself takes, Command-Tab for one, never come.
     public var capturesSystemKeys = true
@@ -57,6 +59,7 @@ public final class GuestScreenView: NSView, GuestRegionView {
     private var lastPlace: (x: Int, y: Int)?
     private var resizeRequest: Task<Void, Never>?
     private var trackingArea: NSTrackingArea?
+    private var entryArea: NSTrackingArea?
     /// Takes the release of a key pressed with Command, which AppKit keeps from the view, while the
     /// view has the keyboard.
     private var commandKeyUps: Any?
@@ -287,7 +290,14 @@ public final class GuestScreenView: NSView, GuestRegionView {
         let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, activity, .inVisibleRect], owner: self)
         addTrackingArea(area)
         trackingArea = area
+        if entryArea == nil {
+            let entry = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
+            addTrackingArea(entry)
+            entryArea = entry
+        }
     }
+
+    override public func mouseEntered(with event: NSEvent) { onPointerEnter?() }
 
     private func sendPointer(_ event: NSEvent) {
         guard let place = pixel(at: convert(event.locationInWindow, from: nil)) else { return }

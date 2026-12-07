@@ -38,7 +38,7 @@ namespace TESSERaCT
 {
     static class Program
     {
-        public const string Version = "1.10";
+        public const string Version = "1.11";
         public const string ServiceName = "TESSERaCTAgent";
         public const string PortName = @"\\.\Global\org.tctl.agent";
         public const string SessionPipe = "tctl-agent-session";
@@ -4013,6 +4013,7 @@ namespace TESSERaCT
                 try
                 {
                     bool wanted;
+                    bool redraw = false;
                     lock (Gate)
                     {
                         wanted = enabled;
@@ -4023,7 +4024,16 @@ namespace TESSERaCT
                             lastCursor = IntPtr.Zero;
                             lastFlags = -1;
                             refresh = false;
+                            redraw = handed;
                         }
+                    }
+                    if (redraw && wanted)
+                    {
+                        // Windows can leave a picture of its hidden pointer where it was last. Showing it
+                        // for a frame and hiding it again takes that picture away.
+                        Native.MagShowSystemCursor(true);
+                        Thread.Sleep(60);
+                        Native.MagShowSystemCursor(false);
                     }
                     if (!wanted)
                     {

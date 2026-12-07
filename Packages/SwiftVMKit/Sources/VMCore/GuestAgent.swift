@@ -210,6 +210,14 @@ public final class GuestAgent {
         return connection.send(line: GuestMessageCoding.line(for: HostMessage.pointerHandoff(enabled: enabled)))
     }
 
+    /// Has an agent whose pointer the Mac draws make sure that the guest shows none of its own, which
+    /// Windows can leave behind in the picture.
+    public func refreshPointer() {
+        if wantsPointer {
+            handOverPointer(true)
+        }
+    }
+
     /// Whether a click at this point of the guest's screen, in its pixels, would take hold of the title bar
     /// of the window with this ``GuestWindow/id``: Windows' own, or one that its app draws itself. `false`
     /// also when the agent doesn't answer in time.
