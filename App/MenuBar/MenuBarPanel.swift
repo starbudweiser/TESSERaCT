@@ -54,8 +54,9 @@ struct MenuBarPanel: View {
         .onKeyPress(.downArrow) { moveHighlight(by: 1) }
         .onKeyPress(.return) { openHighlighted() }
         .onKeyPress(.escape) { cancelDeletion() }
-        // Shown even by an app that is hidden, which would otherwise answer a click with nothing.
-        .background(StaysWhenAppHides())
+        // Shown even by an app that is hidden, or whose panel was last on another desktop. Either one
+        // would otherwise answer a click with nothing.
+        .background(ShowsWhereItIsClicked())
         .onAppear {
             SilentLaunch.shared.wake()
             isFocused = true
@@ -445,15 +446,26 @@ private struct PanelTextButtonStyle: ButtonStyle {
     }
 }
 
-/// Lets the window that shows this view stay on the screen while the app is hidden.
-private struct StaysWhenAppHides: NSViewRepresentable {
+/// Keeps the window that shows this view on the screen: while the app is hidden, and on whichever
+/// desktop the menu bar item is clicked, one of a full screen app included.
+private struct ShowsWhereItIsClicked: NSViewRepresentable {
     final class Probe: NSView {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            window?.canHide = false
+            apply()
+        }
+
+        func apply() {
+            guard let window else { return }
+            window.canHide = false
+            var behavior = window.collectionBehavior
+            // Each of these shuts out one of the two set below.
+            behavior.remove([.moveToActiveSpace, .fullScreenPrimary, .fullScreenNone])
+            behavior.insert([.canJoinAllSpaces, .fullScreenAuxiliary])
+            window.collectionBehavior = behavior
         }
     }
 
     func makeNSView(context: Context) -> Probe { Probe() }
-    func updateNSView(_ view: Probe, context: Context) {}
+    func updateNSView(_ view: Probe, context: Context) { view.apply() }
 }
