@@ -67,6 +67,12 @@ struct AppSettingsView: View {
         _selection = State(initialValue: initialPane)
     }
 
+    /// La hauteur à l'ouverture : celle de la page « Général », ou ce que l'écran permet à la taille choisie.
+    private var idealHeight: CGFloat {
+        let screen = NSScreen.main?.visibleFrame.height ?? 900
+        return max(500, min(UpdateService.shared.isAvailable ? 800 : 660, (screen - 40) / InterfaceStyle.zoom))
+    }
+
     private var panes: [AppSettingsPane] {
         var panes: [AppSettingsPane] = [.general, .storage, .network]
         if model.qemuProvider?.canAccelerateWindowsGraphics == true {
@@ -84,7 +90,10 @@ struct AppSettingsView: View {
                 content(for: pane)
             }
         }
-        .frame(width: 720, height: 500)
+        // Assez grande pour la page « Général » entière, sections des mises à jour comprises, et ses
+        // réglages sur une ligne dans les quatre langues. La hauteur reste ajustable.
+        .frame(width: 800)
+        .frame(minHeight: 500, idealHeight: idealHeight, maxHeight: 960)
         .onAppear {
             toolStatus = model.commandLineToolLink?.status ?? .notInstalled
             model.windowsGraphics.refresh()
