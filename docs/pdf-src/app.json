@@ -1,0 +1,15 @@
+{
+  "nom": "TESSERaCT",
+  "lettre": 6,
+  "accent": "#5b4be0",
+  "version": "1.0.13",
+  "date": ["25 décembre 2026", "December 25, 2026"],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "Apache-2.0",
+  "depot": "github.com/starbudweiser/TESSERaCT",
+  "icone": "../img/icone.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": ["presentation", "guide"]
+}
