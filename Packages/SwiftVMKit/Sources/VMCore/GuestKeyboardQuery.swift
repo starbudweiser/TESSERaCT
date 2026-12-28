@@ -4,6 +4,9 @@ import Foundation
 public enum GuestKeyboardQuery {
     public static func command(for family: GuestFamily) -> [String] {
         switch family {
+        // BeOS has no agent to ask.
+        case .beos:
+            []
         case .macOS:
             ["/usr/bin/defaults", "read", "com.apple.HIToolbox", "AppleCurrentKeyboardLayoutInputSourceID"]
         case .windows:
@@ -33,6 +36,8 @@ public enum GuestKeyboardQuery {
         switch family {
         case .macOS:
             return "mac:\(answer)"
+        case .beos:
+            return nil
         case .windows:
             let languages = ["0409": "us", "040c": "fr", "040a": "es", "0410": "it", "0407": "de", "0809": "gb"]
             return languages[String(answer.lowercased().suffix(4))].map { "windows:\($0)" }

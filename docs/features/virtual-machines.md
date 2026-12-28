@@ -31,6 +31,7 @@ package onto the window.
   installer disc.
 - [macOS guests](macos-guests.md): the latest macOS, or your own restore image.
 - [Windows guests](windows-guests.md): Windows 11 for Arm, downloaded or from an ISO.
+- [BeOS guests](beos-guests.md): BeOS 5 for Intel processors, from your own CD.
 - [Templates](templates.md): a machine you set up before and saved.
 
 SwiftVM recommends processors, memory, and disk size for your Mac and guest.

@@ -23,6 +23,7 @@ extension AppModel {
         case .linux: LinuxGuestAgent.version
         case .macOS: macGuestAgentURL == nil ? nil : MacGuestAgent.version
         case .windows: WindowsGuestAgent.version
+        case .beos: nil
         }
     }
 
@@ -32,6 +33,7 @@ extension AppModel {
         case .macOS: MacGuestAgent.toolsInstallCommand
         case .linux: LinuxGuestAgent.toolsInstallCommand
         case .windows: WindowsGuestAgent.toolsInstallCommand
+        case .beos: ""
         }
     }
 
@@ -146,6 +148,8 @@ extension AppModel {
                 return try LinuxGuestAgent.toolsImage(in: directory, inUse: attached)
             case .windows:
                 return try WindowsGuestAgent.toolsImage(in: directory, inUse: attached)
+            case .beos:
+                throw VMError.invalidConfiguration("BeOS has no guest tools.")
             }
         }.value
         // An older disc that is still plugged in has the same label. The guest would find that one

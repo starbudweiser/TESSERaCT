@@ -41,6 +41,35 @@ import VMCore
         values(of: option, in: arguments).compactMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
     }
 
+    /// BeOS gets the PC it knows, and its CD until it is on the disk.
+    @Test func aBeOSMachineStartsFromItsCDUntilBeOSIsOnTheDisk() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "tctl-tests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = VMConfiguration(name: "BeOS", os: GuestOS(family: .beos), cpuCount: 4, memorySize: 8 << 30, disks: [disk])
+        let bundle = try VMBundle.create(at: directory.appending(path: "BeOS.tctl"), configuration: configuration)
+        try Data(count: 2 << 20).write(to: bundle.diskURL(for: disk))
+        try Data().write(to: bundle.beosDiscURL)
+        let commandLine = QEMUCommandLine(
+            configuration: configuration, bundle: bundle, installation: installation,
+            diskSources: [disk.id: .file(bundle.diskURL(for: disk))], display: .framebuffer
+        )
+        var arguments = try commandLine.arguments()
+        #expect(values(of: "-accel", in: arguments) == ["tcg"])
+        #expect(values(of: "-m", in: arguments) == ["768M"])
+        #expect(values(of: "-boot", in: arguments) == ["order=d"])
+        let devices = objects("-device", in: arguments).compactMap { $0["driver"] as? String }
+        #expect(devices.filter { $0.hasPrefix("ide-") } == ["ide-hd", "ide-hd", "ide-cd"])
+
+        var disk = try Data(contentsOf: bundle.diskURL(for: self.disk))
+        disk[(1 << 20) + 510] = 0x55
+        disk[(1 << 20) + 511] = 0xAA
+        disk.replaceSubrange((1 << 20) + 544..<(1 << 20) + 552, with: Array("1SFBEGIB".utf8))
+        try disk.write(to: bundle.diskURL(for: self.disk))
+        arguments = try commandLine.arguments()
+        #expect(values(of: "-boot", in: arguments) == ["order=c"])
+        #expect(objects("-device", in: arguments).compactMap { $0["driver"] as? String }.filter { $0.hasPrefix("ide-") } == ["ide-hd"])
+    }
+
     /// A Linux machine that draws with the Mac's GPU, set up by its first-boot disc, with two folders.
     @Test func aLinuxMachineHasItsOwnClockConsoleGPUSetupDiscAndFolders() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "tctl-tests-\(UUID().uuidString)")

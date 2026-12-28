@@ -9,6 +9,8 @@ private final class NoInput: GuestScreenInput, @unchecked Sendable {
     func key(_ scancode: UInt16, down: Bool) {}
     func pointer(x: Int, y: Int, buttons: RFBClient.Buttons) { places.append([x, y]) }
     func requestSize(width: Int, height: Int, scale: Double) {}
+    var movements: [[Int]] = []
+    func move(byX dx: Int, y dy: Int, buttons: RFBClient.Buttons) { movements.append([dx, dy]) }
 }
 
 /// A view of part of the display: one window of a Windows app on the Mac, in Seamless Mode.
@@ -93,6 +95,24 @@ private final class NoInput: GuestScreenInput, @unchecked Sendable {
     }
 
     /// A guest that draws its own pointer has it put at the right edge as the Mac's leaves.
+    @Test func passesOnMovementsOnlyWhileItHoldsThePointer() throws {
+        let input = NoInput()
+        let view = GuestScreenView(input: input)
+        var held: [Bool] = []
+        view.holdCursor = { held.append($0) }
+        view.capturesPointer = true
+        view.show(try picture())
+        view.sendMovement(byX: 500, y: 500)
+        #expect(input.movements.isEmpty)
+        view.grabPointer()
+        // A view 768 points high shows the 4 pixels: 192 points to a pixel.
+        view.sendMovement(byX: 288, y: -192)
+        view.sendMovement(byX: 96, y: 0)
+        #expect(input.movements == [[1, -1], [1, 0]])
+        view.close()
+        #expect(held == [true, false])
+    }
+
     @Test func parksThePointerOnlyWhereAsked() throws {
         let input = NoInput()
         let view = GuestScreenView(input: input)

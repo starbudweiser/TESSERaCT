@@ -31,6 +31,7 @@ Usage: tctl <command> [arguments]
       --ipsw <file>                 macOS: install this restore image instead of downloading the latest
       --iso <file>                  Windows: install from this Windows 11 Arm64 ISO instead of downloading
                                     it from Microsoft. Windows needs a password
+                                    BeOS (create beos): your own BeOS 5 CD image for x86
       --script <name>|<file>        Linux: run a setup script on the first start, a desktop for one.
                                     By its name in `tctl scripts`, or a file by its path (./mine.sh).
                                     Give it again for more scripts, which run in that order.

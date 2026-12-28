@@ -1,0 +1,64 @@
+# BeOS Guests
+
+TESSERaCT runs BeOS 5 for Intel processors on an emulated PC. You need your own
+CD: TESSERaCT doesn't include BeOS and doesn't download it. BeOS for PowerPC is
+not supported.
+
+## Creating
+
+In **New Virtual Machine**, choose **BeOS 5**, then **Choose CD Image…**. An
+ISO, Toast, BIN or IMG image of the whole CD works. From the command line:
+
+```sh
+tctl create beos --iso "/path/to/BeOS 5.iso"
+```
+
+TESSERaCT copies what it needs from the CD into the machine, so the image can be
+put away afterwards. The disk is 4 GB unless you choose another size, and is
+already partitioned.
+
+## Installing
+
+The machine starts from the CD.
+
+1. If BeOS says the graphics card isn't supported or that there is no room for a
+   swap file, click **OK**.
+2. Open the BeOS volume, then **apps** and **Installer**.
+3. Click **Begin**, then **Go Ahead**, then **Initialize** each time you are
+   asked.
+4. Answer **No** to the boot manager.
+5. Choose **Restart** in the Be menu. The machine now starts from its disk.
+
+## If BeOS stops on a grey screen
+
+Some pressings of the CD never reach the desktop. Restart the machine, hold the
+space bar while it starts, then choose **Select safe mode options**, tick **Safe
+mode**, **Return to main menu** and **Continue booting**.
+
+## Colour and screen size
+
+BeOS has no driver for the emulated graphics card and starts in grey at 640 by
+480. In BeOS's Terminal (in **apps**):
+
+```sh
+mkdir -p ~/config/settings/kernel/drivers
+echo "mode 1024 768 16" > ~/config/settings/kernel/drivers/vesa
+```
+
+Restart BeOS.
+
+## Mouse
+
+BeOS's PS/2 mouse only reports movements. Click in the window to give BeOS the
+pointer, and press **Control-Option** to get it back.
+
+## The PC BeOS runs on
+
+A Pentium II, 512 MB of memory, IDE disks, a VGA card, an NE2000 network card
+and a Sound Blaster 16. The x86 code is translated, so it is much slower than a
+native guest, though BeOS stays usable.
+
+A BeOS machine can't be suspended or snapshotted with its memory, has no guest
+tools, shared folders or shared clipboard, and takes a disc only when it starts.
+BeOS doesn't respond to **Shut Down** from the Mac: shut it down from its Be
+menu, then force it off once it says it is safe.

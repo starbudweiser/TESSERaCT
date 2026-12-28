@@ -118,8 +118,12 @@ public final class QEMUBackend: VMBackend {
         view.parksPointer = adapter == .virtioGPU3D && configuration.os.family == .windows
         // Wait for the guest to confirm that its active 3D driver can add modes.
         view.resizesGuest = adapter != .framebuffer && configuration.display.automaticallyResizes && !startsAtDisplaySize
+        // BeOS's PS/2 mouse only says how far it moved: the view keeps the Mac's pointer while it is used.
+        view.capturesPointer = configuration.os.family == .beos
         connectScreen()
     }
+
+    private var isPC: Bool { configuration.os.family == .beos }
 
     // MARK: Display
 
@@ -255,9 +259,10 @@ public final class QEMUBackend: VMBackend {
 
     // MARK: Lifecycle
 
-    public var canSaveState: Bool { adapter != .virtioGPU3D }
+    public var canSaveState: Bool { adapter != .virtioGPU3D && !isPC }
 
-    public var canRequestStop: Bool { monitor != nil && isRunning }
+    /// BeOS has no ear for the power button of a PC of this kind.
+    public var canRequestStop: Bool { monitor != nil && isRunning && !isPC }
 
     public func start(options: VMStartOptions) async throws {
         // A desktop that doesn't follow the display's size by itself is told by the machine.
@@ -301,7 +306,11 @@ public final class QEMUBackend: VMBackend {
         for image in configuration.removableImages where !FileManager.default.fileExists(atPath: image.path) {
             throw VMError.invalidConfiguration("The disk image “\(image.name)” can't be found. Put it back, or eject it in the virtual machine's settings.")
         }
-        if !FileManager.default.fileExists(atPath: bundle.efiVariableStoreURL.path) {
+        if isPC {
+            guard installation.supportsBeOS else {
+                throw QEMUError.didNotStart("This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on.")
+            }
+        } else if !FileManager.default.fileExists(atPath: bundle.efiVariableStoreURL.path) {
             try installation.makeVariableStore(at: bundle.efiVariableStoreURL)
         }
 
@@ -342,7 +351,7 @@ public final class QEMUBackend: VMBackend {
         let process: QEMUProcess
         do {
             process = try QEMUProcess.launch(
-                program: installation.program, arguments: arguments, descriptors: engineEnds,
+                program: isPC ? installation.pcProgram : installation.program, arguments: arguments, descriptors: engineEnds,
                 log: bundle.logsDirectory.appending(path: "qemu.log"), pidFile: Self.pidFile(in: bundle),
                 environment: spice.map { installation.environment(in: $0.directory, directX: directX) } ?? [:]
             )
@@ -419,9 +428,11 @@ public final class QEMUBackend: VMBackend {
             try await waitForMigration()
             await plugInAudio()
         }
-        let battery = QEMUBattery { try await monitor.execute($0, $1) }
-        self.battery = battery
-        await battery.start()
+        if !isPC {
+            let battery = QEMUBattery { try await monitor.execute($0, $1) }
+            self.battery = battery
+            await battery.start()
+        }
         try await monitor.execute("cont")
         isRunning = true
         if pressesKeyToBootInstaller, savedState == nil {
@@ -665,6 +676,9 @@ public final class QEMUBackend: VMBackend {
 
     public func attachRemovableImage(_ image: RemovableImage) async throws {
         guard let monitor else { throw VMError.notRunning(name: configuration.name) }
+        guard !isPC else {
+            throw VMError.invalidConfiguration(ErrorText.localized("BeOS takes a disc when it starts. Shut it down, then insert the disc."))
+        }
         guard let port = QEMUCommandLine.freeUSBPort(besides: usbPorts.values) else {
             throw VMError.invalidConfiguration("“\(configuration.name)” has no free USB port for “\(image.name)”. Eject another drive first.")
         }
@@ -812,6 +826,9 @@ public final class QEMUBackend: VMBackend {
     private var keyPause: Duration { spice == nil ? .milliseconds(12) : .milliseconds(40) }
 
     public func pointer(_ request: GuestPointer, guestTurnsWheel: Bool) async throws {
+        guard !isPC else {
+            throw MachineDeskError.invalid("BeOS's mouse only takes movements, so the pointer can't be put at a place. Use the keyboard.")
+        }
         let size: (width: Int, height: Int)
         if let spice, spice.size.width > 0, spice.size.height > 0 {
             size = (Int(spice.size.width), Int(spice.size.height))

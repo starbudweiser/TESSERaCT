@@ -94,7 +94,7 @@ extension AppModel {
                             macAddress: configuration.networkInterfaces.first?.macAddress
                         )
                     }
-                case .linux, .windows:
+                case .linux, .windows, .beos:
                     // A new identifier is made when the copy first starts.
                     break
                 }

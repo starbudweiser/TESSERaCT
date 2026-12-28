@@ -7,8 +7,15 @@ import VMCore
 protocol GuestScreenInput: AnyObject, Sendable {
     func key(_ scancode: UInt16, down: Bool)
     func pointer(x: Int, y: Int, buttons: RFBClient.Buttons)
+    /// Moves the pointer of a guest whose mouse only says how far it went.
+    func move(byX dx: Int, y dy: Int, buttons: RFBClient.Buttons)
     /// The guest's display is to be this large, in pixels, at `scale` pixels to a point.
     func requestSize(width: Int, height: Int, scale: Double)
+}
+
+extension GuestScreenInput {
+    // Only a PC with a PS/2 mouse needs it, and those show their display over VNC.
+    func move(byX dx: Int, y dy: Int, buttons: RFBClient.Buttons) {}
 }
 
 extension RFBClient: GuestScreenInput {

@@ -40,8 +40,8 @@ direct3d=$([[ ${TESSERACT_QEMU_DIRECT3D:-1} == 1 ]] && print yes || print no)
 export MACOSX_DEPLOYMENT_TARGET=27.0
 # Everything that isn't asked for here is left out.
 configure_options=(
-    --target-list=aarch64-softmmu --without-default-features
-    --enable-hvf --disable-tcg --enable-coreaudio --enable-pixman --enable-fdt=internal --enable-virtfs
+    --target-list=aarch64-softmmu,i386-softmmu --without-default-features
+    --enable-hvf --enable-tcg --enable-coreaudio --enable-pixman --enable-fdt=internal --enable-virtfs
     --enable-vnc --enable-spice --enable-opengl --enable-virglrenderer --enable-tpm
     --disable-docs --enable-tools --enable-vdi --enable-vmdk --enable-vpc --enable-vhdx --enable-parallels --enable-qcow1 --enable-qed --disable-werror --enable-trace-backends=nop
 )
@@ -74,7 +74,7 @@ done
 key=$( { cat "$script" "$native"/* "$bridge"/*; print -r -- "$direct3d"; pkg-config --modversion glib-2.0 pixman-1 openssl; } | shasum -a 256 | cut -c1-12)
 cache=${TESSERACT_QEMU_CACHE:-$HOME/.cache/tesseract-qemu}   # sans espace : la construction de QEMU ne gère pas les espaces du chemin
 result=$cache/$qemu_version-$key/QEMU
-if [[ -x $result/bin/qemu-system-aarch64 && -f $result/lib/libTESSERaCTDisplay.dylib ]]; then
+if [[ -x $result/bin/qemu-system-aarch64 && -x $result/bin/qemu-system-i386 && -f $result/lib/libTESSERaCTDisplay.dylib ]]; then
     print -r -- "$result"
     exit 0
 fi
@@ -355,7 +355,7 @@ build_qemu() {
     (
         cd "$sources/qemu/build"
         ../configure --python="$python" --prefix=/ --extra-cflags="-I$prefix/include" $configure_options
-        ninja qemu-system-aarch64 qemu-img
+        ninja qemu-system-aarch64 qemu-system-i386 qemu-img
     )
 }
 
@@ -387,7 +387,7 @@ package() {
     local source_dir=$sources/qemu
     out=$work/QEMU
     mkdir -p "$out/bin" "$out/lib" "$out/share/keymaps" "$out/licenses"
-    cp "$source_dir/build/qemu-system-aarch64" "$source_dir/build/qemu-img" "$out/bin/"
+    cp "$source_dir/build/qemu-system-aarch64" "$source_dir/build/qemu-system-i386" "$source_dir/build/qemu-img" "$out/bin/"
     if [[ $direct3d == yes ]]; then
         # One render server with both halves. QEMU starts the Intel one for D3DMetal.
         lipo -create "$prefix/libexec/virgl_render_server" "$intel_prefix/libexec/virgl_render_server" -output "$out/bin/virgl_render_server"
@@ -446,6 +446,10 @@ import sys
 data = open(sys.argv[1], "rb").read().rstrip(b"\0")
 open(sys.argv[2], "wb").write(data + b"\0" * (-len(data) % 65536))
 ' "$work/$name" "$out/share/$name"
+    done
+    # The PC that BeOS runs on starts from a BIOS, with a VGA card.
+    for name in bios-256k.bin vgabios-stdvga.bin kvmvapic.bin; do
+        cp "$source_dir/pc-bios/$name" "$out/share/"
     done
     # The VNC server won't start without a keyboard layout, although the app hands it keys by their
     # place on the keyboard, which no layout changes.
@@ -537,6 +541,9 @@ github.com/osy/kvm-guest-drivers-windows v0.5." >> "$out/README.txt"
     print '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>' > "$work/entitlements.plist"
     codesign --force --sign - --entitlements "$work/entitlements.plist" "$out/bin/qemu-system-aarch64" 2> /dev/null
     "$out/bin/qemu-system-aarch64" --version > /dev/null || fail "The QEMU that was built doesn't run."
+    # The x86 one translates its guest's code, so it isn't given the Hypervisor's entitlement.
+    codesign --force --sign - "$out/bin/qemu-system-i386" 2> /dev/null
+    "$out/bin/qemu-system-i386" --version > /dev/null || fail "The x86 QEMU that was built doesn't run."
     # QEMU lists them on standard error.
     local tpm_types=$("$out/bin/qemu-system-aarch64" -tpmdev help 2>&1 || true)
     [[ $tpm_types == *emulator* ]] || fail "The QEMU that was built has no TPM emulator."

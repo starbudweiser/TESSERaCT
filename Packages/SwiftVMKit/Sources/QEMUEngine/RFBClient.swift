@@ -268,6 +268,17 @@ public final class RFBClient: @unchecked Sendable {
         send(message)
     }
 
+    /// Where QEMU counts a movement from, for a guest whose mouse says how far it went.
+    static let relativeOrigin = 0x7FFF
+
+    /// Moves the pointer of such a guest by so many of its mouse's steps, with these buttons held.
+    public func move(byX dx: Int, y dy: Int, buttons: Buttons) {
+        var message = Data([5, buttons.rawValue])
+        message.append(bigEndian: UInt16(clamping: Self.relativeOrigin + dx))
+        message.append(bigEndian: UInt16(clamping: Self.relativeOrigin + dy))
+        send(message)
+    }
+
     /// Asks for the display to be this size. A guest without a driver that can change it stays as it is.
     public func requestSize(width: Int, height: Int) {
         guard width >= 320, height >= 240 else { return }
@@ -324,6 +335,9 @@ public final class RFBClient: @unchecked Sendable {
         case desktopSize = -223
         case lastRect = -224
         case cursor = -239
+        /// QEMU says whether the guest's mouse takes places or distances. Only a client that knows this is
+        /// sent distances as such: ``relativeOrigin`` plus how far.
+        case pointerTypeChange = -257
         case qemuExtendedKey = -258
         case extendedDesktopSize = -308
         case alphaCursor = -314
@@ -361,7 +375,7 @@ public final class RFBClient: @unchecked Sendable {
         format.append(bigEndian: UInt16(255))
         format.append(contentsOf: [16, 8, 0, 0, 0, 0])
         try write(format)
-        let encodings: [Encoding] = [.copyRect, .raw, .extendedDesktopSize, .desktopSize, .lastRect, .alphaCursor, .cursor, .qemuExtendedKey]
+        let encodings: [Encoding] = [.copyRect, .raw, .extendedDesktopSize, .desktopSize, .lastRect, .alphaCursor, .cursor, .pointerTypeChange, .qemuExtendedKey]
         var setEncodings = Data([2, 0])
         setEncodings.append(bigEndian: UInt16(encodings.count))
         for encoding in encodings {
@@ -486,6 +500,9 @@ public final class RFBClient: @unchecked Sendable {
                 try readAlphaCursor(reader, width: width, height: height, hotSpot: CGPoint(x: x, y: y))
             case .lastRect:
                 break rectangles
+            case .pointerTypeChange:
+                // Nothing to read. The view of a guest that takes distances sends them from the start.
+                break
             case .qemuExtendedKey:
                 // The server says that it takes keys by their place. It always does, being QEMU.
                 break

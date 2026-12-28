@@ -104,6 +104,9 @@
 "Auto" = "Automatico";
 "Automatically download and install updates" = "Scarica e installa automaticamente gli aggiornamenti";
 "Automation" = "Automazione";
+"BeOS 5 CD" = "CD di BeOS 5";
+"BeOS has no shared folders." = "BeOS non ha cartelle condivise.";
+"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS accetta un disco all'avvio. Spegnilo, poi inserisci il disco.";
 "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest." = "La rete bridge dà all'ospite un proprio indirizzo sulla tua rete locale. Scegli Ethernet per il rilevamento dei dispositivi locali. Spegni la macchina prima di cambiare rete o indirizzo MAC. Cambiare l'indirizzo MAC può richiedere anche l'aggiornamento delle impostazioni di rete nell'ospite.";
 "Bridged networking isn't available in this copy of TESSERaCT." = "La rete bridge non è disponibile in questa copia di TESSERaCT.";
 "Bridged: %@ (%@)" = "Bridge: %1$@ (%2$@)";
@@ -125,6 +128,7 @@
 "Checking for the latest macOS…" = "Ricerca dell'ultima versione di macOS…";
 "Checking the Windows installer…" = "Verifica del programma di installazione di Windows…";
 "Choose" = "Scegli";
+"Choose CD Image…" = "Scegli immagine del CD…";
 "Choose D3DMetal…" = "Scegli D3DMetal…";
 "Choose File…" = "Scegli file…";
 "Choose Folder…" = "Scegli cartella…";
@@ -135,6 +139,8 @@
 "Choose a macOS restore image (IPSW) for Apple silicon." = "Scegli un'immagine di ripristino di macOS (IPSW) per Apple silicon.";
 "Choose a script to run in the new virtual machine the first time it starts." = "Scegli uno script da eseguire nella nuova macchina virtuale al primo avvio.";
 "Choose an ARM64 Linux installer image." = "Scegli un'immagine di installazione di Linux ARM64.";
+"Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders." = "Scegli un'immagine del tuo CD di BeOS 5 per processori Intel (ISO, Toast, BIN o IMG). BeOS gira su un PC emulato, senza strumenti guest né cartelle condivise.";
+"Choose an image of your BeOS 5 CD for Intel processors." = "Scegli un'immagine del tuo CD di BeOS 5 per processori Intel.";
 "Choose disc images (ISO) or disk images to plug into “%@” as USB drives." = "Scegli le immagini disco (ISO) da collegare a “%@” come unità USB.";
 "Choose folders to share with “%@”." = "Scegli le cartelle da condividere con “%@”.";
 "Choose the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, or the D3DMetal.framework in it." = "Scegli l'immagine disco “Evaluation environment for Windows games” del Game Porting Toolkit, oppure il D3DMetal.framework al suo interno.";
@@ -296,10 +302,13 @@
 "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):" = "Le cartelle compaiono poi in %@. Per montarle a ogni avvio, esegui anche questo una volta (dopo l'installazione, non in una sessione live):";
 "For %@. They run in the order you add them." = "Per %@. Vengono eseguiti nell'ordine in cui li aggiungi.";
 "For Arm" = "Per Arm";
+"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "Per avere il colore e uno schermo più grande, digita queste due righe nel Terminale di BeOS, poi riavvia:";
 "Force Stop" = "Forza arresto";
+"Found “%@” for Intel processors." = "Trovato “%@” per processori Intel.";
 "From a File" = "Da un file";
 "From a file" = "Da un file";
 "From a template" = "Da un modello";
+"From your CD" = "Dal tuo CD";
 "From your folder" = "Dalla tua cartella";
 "Full Name" = "Nome completo";
 "GB" = "GB";
@@ -323,6 +332,7 @@
 "If you quit now, this is cancelled. A download carries on where it stopped the next time you create the virtual machine; an installation starts over." = "Se esci ora, l'operazione viene annullata. Un download riprende da dove si era fermato la prossima volta che crei la macchina virtuale; un'installazione ricomincia da capo.";
 "If your Mac crashes or loses power while the machine runs, what the guest wrote in its last second can be lost. The disk itself comes back whole." = "Se il Mac si blocca o perde alimentazione mentre la macchina è in funzione, ciò che l'ospite ha scritto nell'ultimo secondo può andare perso. Il disco in sé torna integro.";
 "Images appear in the guest as USB drives. Eject a drive in the guest before ejecting it here, or the guest may lose what it was still writing." = "Le immagini compaiono nell'ospite come unità USB. Espelli un'unità nell'ospite prima di espellerla qui, altrimenti l'ospite potrebbe perdere ciò che stava ancora scrivendo.";
+"In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu." = "In BeOS, apri il volume BeOS, poi apps e Installer. Fai clic su Begin, su Go Ahead e poi su Initialize ogni volta che ti viene chiesto. Rispondi No al boot manager, quindi scegli Restart nel menu Be.";
 "In Your Folder, but Not a Script" = "Nella tua cartella, ma non è uno script";
 "In use by “%@”" = "In uso da “%@”";
 "Install" = "Installa";
@@ -427,6 +437,7 @@
 "On" = "Attivo";
 "On a disk that isn't connected" = "Su un disco non collegato";
 "On “%@”, which isn't connected" = "Su “%@”, che non è collegato";
+"Once BeOS Is Running" = "Quando BeOS è avviato";
 "One virtual machine that is running or busy stays as it is." = "Una macchina virtuale in esecuzione o occupata resta così com'è.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Solo un'istantanea creata a macchina virtuale spenta può essere salvata come modello";
 "Open" = "Aperto";
@@ -457,6 +468,7 @@
 "Power and actions" = "Alimentazione e azioni";
 "Preparing disk…" = "Preparazione del disco…";
 "Preparing…" = "Preparazione…";
+"Press Control-Option to get the pointer back" = "Premi Control-Opzione per riprendere il puntatore";
 "Processor and Memory" = "Processori e memoria";
 "Processors" = "Processori";
 "Processors, memory, display and sound." = "Processori, memoria, display e audio.";
@@ -475,6 +487,7 @@
 "Reach a port in the guest as localhost on this Mac." = "Raggiungi una porta dell'ospite come localhost su questo Mac.";
 "Read Only" = "Sola lettura";
 "Reading stays as fast or gets faster. Writing gets slower, which a machine that writes a lot will notice." = "La lettura resta altrettanto veloce o diventa più veloce. La scrittura diventa più lenta, cosa che una macchina che scrive molto noterà.";
+"Reading the BeOS CD…" = "Lettura del CD di BeOS…";
 "Recommended for a desktop. Without it, the machine's processors draw everything on the screen." = "Consigliata per un desktop. Senza di essa, i processori della macchina disegnano tutto sullo schermo.";
 "Refresh" = "Aggiorna";
 "Refresh Interfaces" = "Aggiorna interfacce";
@@ -694,6 +707,7 @@
 "The virtual machines that were made from it aren't changed." = "Le macchine virtuali create a partire da esso non vengono modificate.";
 "The virtual network isn't available." = "La rete virtuale non è disponibile.";
 "Their disks and snapshots are deleted immediately. This can't be undone." = "I loro dischi e le loro istantanee vengono eliminati immediatamente. L'operazione non può essere annullata.";
+"There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86." = "Questo disco non contiene BeOS per processori Intel. Scegli il CD di BeOS 5 per x86.";
 "There's no D3DMetal.framework in “%@”. Open the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, and choose it." = "Non c'è nessun D3DMetal.framework in “%@”. Apri l'immagine disco “Evaluation environment for Windows games” del Game Porting Toolkit e sceglila.";
 "They are moved to the Trash with their disks and snapshots." = "Vengono spostate nel Cestino insieme ai loro dischi e alle loro istantanee.";
 "They couldn't be removed from %@. The virtual machine no longer uses them, and you can delete them." = "Non è stato possibile rimuoverli da %@. La macchina virtuale non li usa più e puoi eliminarli.";
@@ -710,9 +724,11 @@
 "This copy of TESSERaCT is missing “%@”." = "A questa copia di TESSERaCT manca “%@”.";
 "This copy of TESSERaCT was built without QEMU, which runs Windows guests and Linux guests with graphics acceleration." = "Questa copia di TESSERaCT è stata compilata senza QEMU, che esegue ospiti Windows e ospiti Linux con accelerazione grafica.";
 "This copy of TESSERaCT was built without QEMU, which runs Windows." = "Questa copia di TESSERaCT è stata compilata senza QEMU, che esegue Windows.";
+"This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on." = "Questa copia di TESSERaCT è stata compilata senza il QEMU x86 su cui gira BeOS.";
 "This copy of TESSERaCT was built without what runs D3DMetal, so Windows machines have Direct3D 11 only." = "Questa copia di TESSERaCT è stata compilata senza ciò che esegue D3DMetal, quindi le macchine Windows hanno solo Direct3D 11.";
 "This copy of TESSERaCT's display can't show the guest's windows one by one." = "Il display di questa copia di TESSERaCT non può mostrare le finestre dell'ospite una per una.";
 "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them." = "Questa copia dell'app non può usare i dispositivi USB: è stata compilata senza il profilo di provisioning che macOS richiede per essi.";
+"This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "Questo file non è un'immagine di CD che TESSERaCT possa leggere. Scegli un'immagine ISO, Toast, BIN o IMG dell'intero CD di BeOS 5.";
 "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:" = "Questo sistema non è stato configurato da TESSERaCT, quindi non monta da solo le cartelle condivise. Con gli strumenti ospite installati (Installa strumenti ospite… nel menu Macchina virtuale) vengono montate a ogni esecuzione. Senza di essi, esegui questo nel terminale dell'ospite:";
 "This virtual machine has no network interface." = "Questa macchina virtuale non ha interfacce di rete.";
 "This virtual machine was created by a newer version of TESSERaCT (schema %lld)." = "Questa macchina virtuale è stata creata da una versione più recente di TESSERaCT (schema %lld).";

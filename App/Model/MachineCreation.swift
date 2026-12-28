@@ -115,6 +115,16 @@ struct MacInstallRequest {
     var location: URL?
 }
 
+/// Everything needed to make a machine BeOS 5 is installed on, from the user's CD.
+struct BeOSInstallRequest {
+    var name: String
+    /// An image of the whole BeOS 5 CD for Intel processors.
+    var media: URL
+    var diskCapacity: UInt64
+    /// The folder to keep the machine in. `nil` is the folder for new machines.
+    var location: URL?
+}
+
 /// Everything needed to install Windows, from Microsoft's download or a disc of the user's, without
 /// anyone sitting through its setup.
 struct WindowsInstallRequest {
@@ -207,6 +217,15 @@ extension AppModel {
         let os = GuestOS(family: .windows, productName: "Windows 11")
         return run(MachineCreation(name: request.name, os: os), onReady: onReady) { creation in
             try await self.performWindowsInstall(request, os: os, creation: creation)
+        }
+    }
+
+    /// Starts making a machine that BeOS 5 is installed on from the user's CD.
+    @discardableResult
+    func create(_ request: BeOSInstallRequest, onReady: @escaping (VirtualMachine) -> Void = { _ in }) -> MachineCreation {
+        let os = GuestOS(family: .beos, productName: "BeOS 5")
+        return run(MachineCreation(name: request.name, os: os), onReady: onReady) { creation in
+            try await self.performBeOSInstall(request, os: os, creation: creation)
         }
     }
 
@@ -598,6 +617,39 @@ extension AppModel {
             try DiskService.createBlankDisk(at: bundle.diskURL(for: disk), capacity: disk.capacity, format: disk.format)
             try await Task.detached(priority: .userInitiated) { try setup.writeDisc(to: bundle.seedImageURL) }.value
             sshWriter.forgetHostKey(for: alias)
+            return try addToLibrary(staged: bundle)
+        } catch {
+            library.discard(staged: bundle)
+            throw error
+        }
+    }
+
+    private func performBeOSInstall(_ request: BeOSInstallRequest, os: GuestOS, creation: MachineCreation) async throws -> VirtualMachine {
+        guard qemuProvider?.canRunBeOS == true else { throw QEMUError.notInstalled }
+        try prepareLocation(request.location)
+        creation.update(ErrorText.localized("Reading the BeOS CD…"))
+        let disk = DiskConfiguration(fileName: "disk.img", capacity: request.diskCapacity, bus: .virtio, format: .raw)
+        let configuration = VMConfiguration(
+            name: request.name,
+            os: os,
+            // What BeOS 5 can use: it has no more than one processor to gain from here, and stops on
+            // more than a gigabyte of memory.
+            cpuCount: 1,
+            memorySize: 512 << 20,
+            disks: [disk],
+            display: DisplayConfiguration(),
+            networkInterfaces: [NetworkInterfaceConfiguration()],
+            clipboard: ClipboardConfiguration(isShared: false)
+        )
+        let bundle = try VMBundle.create(at: library.makeStagingBundleURL(in: request.location), configuration: configuration)
+        do {
+            let diskURL = bundle.diskURL(for: disk)
+            try DiskService.createBlankDisk(at: diskURL, capacity: disk.capacity, format: disk.format)
+            let media = request.media, disc = bundle.beosDiscURL, system = bundle.beosSystemURL
+            try await Task.detached(priority: .userInitiated) {
+                try BeOSMedia.partition(diskAt: diskURL)
+                try BeOSMedia.extract(from: media, disc: disc, system: system)
+            }.value
             return try addToLibrary(staged: bundle)
         } catch {
             library.discard(staged: bundle)

@@ -37,6 +37,7 @@ extension GuestOS {
         case .macOS: "apple.logo"
         case .windows: "square.grid.2x2.fill"
         case .linux: "terminal"
+        case .beos: "macwindow.on.rectangle"
         }
     }
 
@@ -45,6 +46,8 @@ extension GuestOS {
         switch family {
         case .macOS: .blue
         case .windows: Color(red: 0, green: 0.6, blue: 0.82)
+        // Be's yellow, dark enough for the white symbol on it.
+        case .beos: Color(red: 0.78, green: 0.55, blue: 0)
         case .linux:
             switch distribution {
             case "ubuntu": .orange

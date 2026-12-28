@@ -30,6 +30,19 @@ public final class GuestScreenView: NSView, GuestRegionView {
     /// Put the guest's pointer out of sight when the Mac's leaves the view: for a guest that draws its
     /// own into the picture, which would stay where it was left.
     var parksPointer = false
+    /// The guest's mouse only says how far it moved, as a PS/2 one does: once clicked into, the view
+    /// keeps the Mac's pointer to itself and passes on its movements, until Control-Option.
+    var capturesPointer = false {
+        didSet { updateCursor() }
+    }
+    private(set) var holdsPointer = false
+    /// Takes the Mac's pointer off its hands, or gives it back.
+    var holdCursor: (Bool) -> Void = { held in
+        CGAssociateMouseAndMouseCursorPosition(held ? 0 : 1)
+        if held { NSCursor.hide() } else { NSCursor.unhide() }
+    }
+    private var motionRemainder = CGPoint.zero
+    private var releaseHint: NSView?
     /// Send shortcuts such as Command-C to the guest, as the Windows key with C, instead of to the app's
     /// menus. Those macOS itself takes, Command-Tab for one, never come.
     public var capturesSystemKeys = true
@@ -141,7 +154,10 @@ public final class GuestScreenView: NSView, GuestRegionView {
     }
 
     private func updateCursor() {
-        if let guestPointer {
+        // Over such a guest the Mac's pointer stays its own until a click hands it over.
+        if capturesPointer {
+            cursor = .arrow
+        } else if let guestPointer {
             // A shape the Mac can't draw is no pointer at all, rather than a stale one.
             if pointerCursor?.pointer != guestPointer || pointerCursor?.scale != shownScale {
                 pointerCursor = Self.cursor(for: guestPointer, scale: shownScale).map { (guestPointer, shownScale, $0) }
@@ -309,9 +325,69 @@ public final class GuestScreenView: NSView, GuestRegionView {
     }
 
     private func sendPointer(_ event: NSEvent) {
+        if capturesPointer {
+            sendMovement(byX: event.deltaX, y: event.deltaY)
+            return
+        }
         guard let place = pixel(at: convert(event.locationInWindow, from: nil)) else { return }
         lastPlace = place
         client.pointer(x: place.x, y: place.y, buttons: buttons)
+    }
+
+    /// The movement in pixels of the display. What is left of a pixel counts towards the next one.
+    func sendMovement(byX dx: CGFloat, y dy: CGFloat) {
+        guard holdsPointer else { return }
+        motionRemainder.x += dx / shownScale
+        motionRemainder.y += dy / shownScale
+        let steps = (x: Int(motionRemainder.x.rounded(.towardZero)), y: Int(motionRemainder.y.rounded(.towardZero)))
+        motionRemainder.x -= CGFloat(steps.x)
+        motionRemainder.y -= CGFloat(steps.y)
+        client.move(byX: steps.x, y: steps.y, buttons: buttons)
+    }
+
+    func grabPointer() {
+        guard capturesPointer, !holdsPointer else { return }
+        holdsPointer = true
+        motionRemainder = .zero
+        holdCursor(true)
+        showReleaseHint()
+    }
+
+    private func releasePointer() {
+        guard holdsPointer else { return }
+        holdsPointer = false
+        holdCursor(false)
+        releaseHint?.removeFromSuperview()
+        releaseHint = nil
+    }
+
+    /// Says for a few seconds how the pointer comes back.
+    private func showReleaseHint() {
+        releaseHint?.removeFromSuperview()
+        let label = NSTextField(labelWithString: String(localized: "Press Control-Option to get the pointer back"))
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 12, weight: .medium)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        let hint = NSView()
+        hint.wantsLayer = true
+        hint.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.72).cgColor
+        hint.layer?.cornerRadius = 8
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        hint.addSubview(label)
+        addSubview(hint)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: hint.leadingAnchor, constant: 12),
+            label.trailingAnchor.constraint(equalTo: hint.trailingAnchor, constant: -12),
+            label.topAnchor.constraint(equalTo: hint.topAnchor, constant: 6),
+            label.bottomAnchor.constraint(equalTo: hint.bottomAnchor, constant: -6),
+            hint.centerXAnchor.constraint(equalTo: centerXAnchor),
+            hint.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+        ])
+        releaseHint = hint
+        Task { [weak hint] in
+            try? await Task.sleep(for: .seconds(4))
+            hint?.removeFromSuperview()
+        }
     }
 
     override public func mouseMoved(with event: NSEvent) { sendPointer(event) }
@@ -321,6 +397,11 @@ public final class GuestScreenView: NSView, GuestRegionView {
 
     override public func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
+        // The click that takes the pointer is the Mac's: where it lands in the guest is anyone's guess.
+        if capturesPointer, !holdsPointer {
+            grabPointer()
+            return
+        }
         // Control-click is a right click on a Mac.
         buttons.insert(event.modifierFlags.contains(.control) && modifiersDown.isEmpty ? .right : .left)
         sendPointer(event)
@@ -360,7 +441,14 @@ public final class GuestScreenView: NSView, GuestRegionView {
     private static let pointsPerNotch = 24.0
 
     override public func scrollWheel(with event: NSEvent) {
-        guard let place = pixel(at: convert(event.locationInWindow, from: nil)) else { return }
+        guard !capturesPointer || holdsPointer, let place = pixel(at: convert(event.locationInWindow, from: nil)) else { return }
+        func turn(_ buttons: RFBClient.Buttons) {
+            if capturesPointer {
+                client.move(byX: 0, y: 0, buttons: buttons)
+            } else {
+                client.pointer(x: place.x, y: place.y, buttons: buttons)
+            }
+        }
         // The Mac has already turned the direction around if it is set to; what is left is the way
         // the user means to scroll, and a wheel turned up scrolls up in Windows too.
         let perNotch = event.hasPreciseScrollingDeltas ? Self.pointsPerNotch : 1
@@ -372,13 +460,13 @@ public final class GuestScreenView: NSView, GuestRegionView {
         scrollRemainder.x -= Double(notchesX)
         for _ in 0..<min(abs(notchesY), 10) {
             let wheel: RFBClient.Buttons = notchesY > 0 ? .wheelUp : .wheelDown
-            client.pointer(x: place.x, y: place.y, buttons: buttons.union(wheel))
-            client.pointer(x: place.x, y: place.y, buttons: buttons)
+            turn(buttons.union(wheel))
+            turn(buttons)
         }
         for _ in 0..<min(abs(notchesX), 10) {
             let wheel: RFBClient.Buttons = notchesX > 0 ? .wheelLeft : .wheelRight
-            client.pointer(x: place.x, y: place.y, buttons: buttons.union(wheel))
-            client.pointer(x: place.x, y: place.y, buttons: buttons)
+            turn(buttons.union(wheel))
+            turn(buttons)
         }
         if event.phase == .ended || event.momentumPhase == .ended {
             scrollRemainder = .zero
@@ -409,6 +497,10 @@ public final class GuestScreenView: NSView, GuestRegionView {
     ]
 
     override public func flagsChanged(with event: NSEvent) {
+        if holdsPointer, event.modifierFlags.contains(.control), event.modifierFlags.contains(.option) {
+            releaseEverything()
+            return
+        }
         guard let code = PCKeys.scancode(forMacKey: event.keyCode) else { return }
         if event.keyCode == 0x39 {
             // Caps Lock says when it changes, not when it is pressed and let go: each change is a press.
@@ -494,7 +586,13 @@ public final class GuestScreenView: NSView, GuestRegionView {
         }
         keysDown = []
         modifiersDown = []
-        if !buttons.isEmpty, let lastPlace {
+        if holdsPointer {
+            if !buttons.isEmpty {
+                buttons = []
+                client.move(byX: 0, y: 0, buttons: [])
+            }
+            releasePointer()
+        } else if !buttons.isEmpty, let lastPlace {
             buttons = []
             client.pointer(x: lastPlace.x, y: lastPlace.y, buttons: [])
         }

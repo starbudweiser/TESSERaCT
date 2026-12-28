@@ -10,6 +10,14 @@ import VMCore
 public struct QEMUInstallation: Sendable, Hashable {
     /// `qemu-system-aarch64`.
     public var program: URL
+    /// `qemu-system-i386`, the whole PC that BeOS runs on. Custom builds can leave it out.
+    public var pcProgram: URL { program.deletingLastPathComponent().appending(path: "qemu-system-i386") }
+
+    /// Whether BeOS machines can run.
+    public var supportsBeOS: Bool {
+        FileManager.default.isExecutableFile(atPath: pcProgram.path)
+    }
+
     /// The folder QEMU looks for its data in: the firmware and the keyboard layout its VNC server wants.
     public var dataDirectory: URL
     /// Whether it has what lets a guest draw with the Mac's GPU: SPICE with OpenGL, and the library the

@@ -26,6 +26,9 @@ public struct VMBundle: Sendable, Hashable {
     /// Saved state written when the machine is suspended.
     public var savedStateURL: URL { url.appending(path: "state.vzvmsave") }
     /// cloud-init / unattended setup media.
+    /// BeOS machines: the CD they are installed from, and BeOS's files, both cut out of the user's CD.
+    public var beosDiscURL: URL { url.appending(path: "beos-boot.iso") }
+    public var beosSystemURL: URL { url.appending(path: "beos-files.img") }
     public var seedImageURL: URL { url.appending(path: "seed.iso") }
     public var thumbnailURL: URL { url.appending(path: "thumbnail.png") }
     public var snapshotsDirectory: URL { url.appending(path: "snapshots", directoryHint: .isDirectory) }
@@ -107,7 +110,7 @@ public struct VMBundle: Sendable, Hashable {
         )
         // The TPM goes along, so that what the copy's Windows keeps in it still opens.
         let names = configuration.disks.map(\.fileName) + [
-            auxiliaryStorageURL, hardwareModelURL, efiVariableStoreURL, tpmStateURL, seedImageURL,
+            auxiliaryStorageURL, hardwareModelURL, efiVariableStoreURL, tpmStateURL, seedImageURL, beosDiscURL, beosSystemURL,
         ].map(\.lastPathComponent)
         return names
             .map { name in

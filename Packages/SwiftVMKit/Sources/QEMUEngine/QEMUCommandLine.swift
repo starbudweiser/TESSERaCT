@@ -179,6 +179,9 @@ public struct QEMUCommandLine: Sendable {
     }
 
     public func arguments() throws -> [String] {
+        if configuration.os.family == .beos {
+            return try pcArguments()
+        }
         let accelerated = display == .virtioGPU3D
         guard !accelerated || (installation.acceleratesGraphics && spiceSocket != nil && !restoresSavedState) else {
             throw QEMUError.didNotStart("Graphics acceleration needs QEMU with OpenGL and the app's display, and can't resume saved memory.")
@@ -349,6 +352,90 @@ public struct QEMUCommandLine: Sendable {
             arguments += ["-device", Self.json(device)]
         }
         return arguments
+    }
+
+    // MARK: The PC that BeOS runs on
+
+    /// The PC, by its version, as ``machineType`` is.
+    public static let pcMachineType = "pc-i440fx-11.1"
+
+    /// BeOS 5 dates from 2000 and knows the PC of that time: a BIOS, IDE disks, a PS/2 keyboard and
+    /// mouse, a VGA card, an NE2000 and a Sound Blaster. Its kernel stops on a processor younger than
+    /// the Pentium III's and on more than a gigabyte of memory. An Ensoniq sound card freezes it.
+    func pcArguments() throws -> [String] {
+        let memory = min(max(configuration.memorySize >> 20, 128), 768)
+        // Until BeOS is on the disk, the machine starts from the CD, with BeOS's files next to the disk.
+        let installsBeOS = configuration.systemDisk.map { !BeOSMedia.isInstalled(onDiskAt: bundle.diskURL(for: $0)) } ?? false
+            && FileManager.default.fileExists(atPath: bundle.beosDiscURL.path)
+        var arguments = [
+            "-nodefaults", "-no-user-config",
+            "-name", "guest=" + Self.escaped(configuration.name),
+            "-machine", Self.pcMachineType,
+            "-accel", "tcg",
+            "-cpu", "pentium2",
+            "-smp", "1",
+            "-m", "\(memory)M",
+            "-uuid", configuration.id.uuidString.lowercased(),
+            "-L", installation.dataDirectory.path,
+            "-rtc", "base=localtime",
+            "-boot", installsBeOS ? "order=d" : "order=c",
+            "-display", "none",
+            "-S",
+            "-no-reboot",
+            "-chardev", "socket,id=monitor,fd=\(Self.monitorDescriptor)",
+            "-chardev", "socket,id=console,fd=\(Self.consoleDescriptor)",
+            "-serial", "chardev:console",
+            "-object", Self.json(["qom-type": "monitor-qmp", "id": "monitor", "chardev": "monitor"]),
+            "-vnc", "none",
+        ]
+        if restoresSavedState {
+            arguments += ["-incoming", "defer"]
+        }
+
+        var devices: [[String: QMPValue]] = [["driver": "VGA", "id": "gpu"]]
+        func addIDE(_ driver: String, node: String, bus: Int, unit: Int) {
+            devices.append(["driver": .string(driver), "drive": .string(node), "bus": .string("ide.\(bus)"), "unit": .number(Double(unit))])
+        }
+        if let disk = configuration.systemDisk {
+            guard let source = diskSources[disk.id] else { throw QEMUError.didNotStart("The disk “\(disk.fileName)” isn't there.") }
+            arguments += ["-blockdev", Self.json(Self.diskNode(id: Self.diskNodeName(0), source: source, readOnly: disk.readOnly))]
+            addIDE("ide-hd", node: Self.diskNodeName(0), bus: 0, unit: 0)
+        }
+        var disc = configuration.removableImages.first(where: Self.isDisc)
+        if installsBeOS {
+            arguments += ["-blockdev", Self.json(Self.diskNode(id: "beos-files", source: .file(bundle.beosSystemURL), readOnly: false))]
+            addIDE("ide-hd", node: "beos-files", bus: 0, unit: 1)
+            disc = Self.beosDisc(at: bundle.beosDiscURL)
+        }
+        if let disc {
+            arguments += ["-blockdev", Self.json(Self.imageNode(for: disc))]
+            addIDE("ide-cd", node: Self.imageNodeName(for: disc.id), bus: 1, unit: 0)
+        }
+
+        for (index, interface) in configuration.networkInterfaces.enumerated() {
+            arguments += ["-netdev", Self.json([
+                "type": "dgram", "id": .string("net\(index)"),
+                "local": ["type": "fd", "str": .string(String(Self.networkDescriptor(at: index)))],
+            ])]
+            devices.append([
+                "driver": "ne2k_pci", "id": .string(Self.networkDeviceID(at: index)), "netdev": .string("net\(index)"),
+                "mac": .string(interface.macAddress), "romfile": "",
+            ])
+        }
+        if configuration.audio.outputEnabled {
+            arguments += ["-audiodev", "coreaudio,id=audio"]
+            devices.append(["driver": "sb16", "audiodev": "audio"])
+        }
+
+        for device in devices {
+            arguments += ["-device", Self.json(device)]
+        }
+        return arguments
+    }
+
+    /// The CD BeOS is installed from, which the app cut out of the user's.
+    static func beosDisc(at url: URL) -> RemovableImage {
+        RemovableImage(id: UUID(uuidString: "BE050000-0000-4000-8000-000000000000")!, path: url.path, readOnly: true)
     }
 
     // MARK: Disks and drives

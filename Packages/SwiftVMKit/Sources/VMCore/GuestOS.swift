@@ -5,12 +5,14 @@ public enum GuestFamily: String, Codable, Sendable, CaseIterable, Hashable {
     case macOS
     case linux
     case windows
+    case beos
 
     public var displayName: String {
         switch self {
         case .macOS: "macOS"
         case .linux: "Linux"
         case .windows: "Windows"
+        case .beos: "BeOS"
         }
     }
 }
@@ -19,13 +21,14 @@ public enum GuestFamily: String, Codable, Sendable, CaseIterable, Hashable {
 public enum VMEngineKind: String, Codable, Sendable, Hashable {
     /// Apple Virtualization.framework (macOS and Linux guests).
     case virtualization
-    /// Bundled QEMU + Hypervisor.framework helper (Windows guests).
+    /// Bundled QEMU: with Hypervisor.framework for Windows and accelerated Linux guests, and as a whole
+    /// x86 PC, translating its code, for BeOS.
     case qemu
 
     public static func `default`(for family: GuestFamily) -> VMEngineKind {
         switch family {
         case .macOS, .linux: .virtualization
-        case .windows: .qemu
+        case .windows, .beos: .qemu
         }
     }
 }

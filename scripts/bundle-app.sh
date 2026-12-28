@@ -268,6 +268,14 @@ if [[ -n $qemu ]]; then
         /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$stage/qemu-entitlements.plist"
     fi
     sign --identifier fr.stephan.tesseract.qemu --entitlements "$stage/qemu-entitlements.plist" "$contents/Helpers/QEMU/bin/qemu-system-aarch64"
+    # The x86 one, for BeOS, writes the code it translates its guest's into, and runs it.
+    if [[ -f $contents/Helpers/QEMU/bin/qemu-system-i386 ]]; then
+        print '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>' > "$stage/pc-entitlements.plist"
+        if [[ $identity == - ]]; then
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$stage/pc-entitlements.plist"
+        fi
+        sign --identifier fr.stephan.tesseract.qemu.pc --entitlements "$stage/pc-entitlements.plist" "$contents/Helpers/QEMU/bin/qemu-system-i386"
+    fi
     # swtpm, the TPM of Windows guests, loads the same libraries and needs nothing else. A QEMU built
     # before it was there comes without.
     print '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict></dict></plist>' > "$stage/tpm-entitlements.plist"

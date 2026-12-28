@@ -57,7 +57,7 @@ struct NewMachineView: View {
     let onReady: (VirtualMachine, Bool) -> Void
 
     /// The kinds of system a machine can be made for, in the order they are offered.
-    static let families: [GuestFamily] = [.macOS, .linux, .windows]
+    static let families: [GuestFamily] = [.macOS, .linux, .windows, .beos]
     private static let familyKey = "newMachineFamily"
 
     /// The kind of system that was picked here last, which the window opens on the next time.
@@ -140,6 +140,8 @@ struct NewMachineView: View {
                     LinuxMachineForm(source: sourceBinding, mode: modeBinding, initialDisc: initialDisc, onReady: onReady)
                 case .windows:
                     WindowsMachineForm(source: sourceBinding, mode: modeBinding, initialDisc: initialDisc, onReady: onReady)
+                case .beos:
+                    BeOSMachineForm(source: sourceBinding, onReady: onReady)
                 }
             }
         }

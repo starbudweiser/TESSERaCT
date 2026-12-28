@@ -44,6 +44,8 @@ public struct GuestToolsReinstallation: Sendable {
         case .windows:
             scriptName = "windows-reinstall.ps1"
             directory = ""
+        case .beos:
+            throw VMError.invalidConfiguration("BeOS has no guest tools.")
         }
         var script = try LinuxGuestAgent.resource(scriptName).replacingOccurrences(of: "@@token@@", with: token)
         if family == .macOS {

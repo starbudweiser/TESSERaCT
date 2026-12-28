@@ -1,3 +1,4 @@
+import DiskTools
 import AppKit
 import AgentControl
 import GuestChannel
@@ -807,6 +808,9 @@ extension AppModel {
             case .windows:
                 // Windows Setup is told to log in by itself, for good.
                 hasDesktop = true
+            case .beos:
+                // No agent, so nothing on its desktop can be told apart.
+                return .ready
             case .macOS, .linux:
                 let probe = GuestJob.exec(.init(arguments: ["/bin/sh", "-c", Self.logsInByItself], user: "root"))
                 guard let said = try? await machine.collect(probe, patience: 10) else {
@@ -876,10 +880,13 @@ extension AppModel {
         if parameters.distribution == ControlRequest.CreateParameters.windows {
             return await createWindowsMachine(parameters)
         }
+        if parameters.distribution == ControlRequest.CreateParameters.beos {
+            return await createBeOSMachine(parameters)
+        }
         let isMac = parameters.distribution == ControlRequest.CreateParameters.macOS
         let distribution = DistributionCatalog.quickCreate.first { $0.id == parameters.distribution }
         guard isMac || distribution != nil else {
-            let systems = [ControlRequest.CreateParameters.macOS, ControlRequest.CreateParameters.windows] + DistributionCatalog.quickCreate.map(\.id)
+            let systems = [ControlRequest.CreateParameters.macOS, ControlRequest.CreateParameters.windows, ControlRequest.CreateParameters.beos] + DistributionCatalog.quickCreate.map(\.id)
             return .failure("Unknown system “\(parameters.distribution)”. Available: \(systems.joined(separator: ", ")).")
         }
         if parameters.installerPath != nil {
@@ -1105,6 +1112,47 @@ extension AppModel {
             compressesDisk: parameters.compressed ?? false,
             acceleratesGraphics: parameters.acceleratesGraphics ?? false,
             location: location
+        )
+        return await finishCreating(named: name, starting: parameters.start) { self.create(request) }
+    }
+
+    private func createBeOSMachine(_ parameters: ControlRequest.CreateParameters) async -> ControlResponse {
+        guard parameters.user == nil, parameters.password == nil, parameters.restoreImagePath == nil, parameters.scripts == nil,
+              parameters.rosetta == nil, parameters.nestedVirtualization == nil, parameters.installsSSHKey == nil,
+              parameters.compressed == nil, parameters.acceleratesGraphics == nil, parameters.cpuCount == nil,
+              parameters.memoryGigabytes == nil
+        else {
+            return .failure("BeOS has no account to set up and runs on the PC it knows. Only --iso, --name, --disk, --folder and --no-start can be set.")
+        }
+        guard qemuProvider?.canRunBeOS == true else { return .failure(QEMUError.notInstalled.localizedDescription) }
+        guard let path = parameters.installerPath else { return .failure("BeOS installs from your own CD. Add --iso <image of the BeOS 5 CD for x86>.") }
+        let media = URL(fileURLWithPath: path)
+        do {
+            _ = try await Task.detached(priority: .userInitiated) { try BeOSMedia.inspect(media) }.value
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+        var name = parameters.name ?? "BeOS"
+        if parameters.name == nil {
+            var counter = 2
+            while isNameTaken(name) {
+                name = "BeOS \(counter)"
+                counter += 1
+            }
+        } else if isNameTaken(name) {
+            return .failure(nameTakenProblem(name))
+        }
+        if let disk = parameters.diskGigabytes, !(1...64).contains(disk) {
+            return .failure("A BeOS disk can be from 1 GB to 64 GB. The size is in GB.")
+        }
+        let location: URL?
+        do {
+            location = try creationFolder(at: parameters.location)
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+        let request = BeOSInstallRequest(
+            name: name, media: media, diskCapacity: UInt64(parameters.diskGigabytes ?? 4) * HostResources.gibibyte, location: location
         )
         return await finishCreating(named: name, starting: parameters.start) { self.create(request) }
     }

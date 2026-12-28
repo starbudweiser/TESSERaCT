@@ -36,6 +36,9 @@ struct NewMachineSidebar: View {
                 row(.system(.windows), title: "Windows 11", subtitle: String(localized: "For Arm"), color: .blue) {
                     Text(verbatim: "W").appFont(.system(size: 12, weight: .bold))
                 }
+                row(.system(.beos), title: "BeOS 5", subtitle: String(localized: "From your CD"), color: .yellow) {
+                    Text(verbatim: "Be").appFont(.system(size: 11, weight: .bold))
+                }
                 row(.template, title: String(localized: "Template"), subtitle: String(localized: "From a template"), color: .green) {
                     Image(systemName: "square.stack.3d.up")
                 }

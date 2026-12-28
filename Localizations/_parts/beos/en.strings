@@ -1,0 +1,16 @@
+"From your CD" = "From your CD";
+"BeOS 5 CD" = "BeOS 5 CD";
+"Choose CD Image…" = "Choose CD Image…";
+"This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on." = "This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on.";
+"Found “%@” for Intel processors." = "Found “%@” for Intel processors.";
+"Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders." = "Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders.";
+"In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu." = "In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu.";
+"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:";
+"Once BeOS Is Running" = "Once BeOS Is Running";
+"Choose an image of your BeOS 5 CD for Intel processors." = "Choose an image of your BeOS 5 CD for Intel processors.";
+"Reading the BeOS CD…" = "Reading the BeOS CD…";
+"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS takes a disc when it starts. Shut it down, then insert the disc.";
+"Press Control-Option to get the pointer back" = "Press Control-Option to get the pointer back";
+"BeOS has no shared folders." = "BeOS has no shared folders.";
+"This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD.";
+"There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86." = "There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86.";

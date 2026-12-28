@@ -187,6 +187,7 @@ public struct ControlRequest: Codable, Sendable, Equatable {
         public static let macOS = "macos"
         /// The `distribution` value that installs Windows.
         public static let windows = "windows"
+        public static let beos = "beos"
 
         public init(
             distribution: String, name: String? = nil, cpuCount: Int? = nil, memoryGigabytes: Int? = nil,

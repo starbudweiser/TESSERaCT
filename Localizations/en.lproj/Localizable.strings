@@ -104,6 +104,9 @@
 "Auto" = "Auto";
 "Automatically download and install updates" = "Automatically download and install updates";
 "Automation" = "Automation";
+"BeOS 5 CD" = "BeOS 5 CD";
+"BeOS has no shared folders." = "BeOS has no shared folders.";
+"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS takes a disc when it starts. Shut it down, then insert the disc.";
 "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest." = "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest.";
 "Bridged networking isn't available in this copy of TESSERaCT." = "Bridged networking isn't available in this copy of TESSERaCT.";
 "Bridged: %@ (%@)" = "Bridged: %@ (%@)";
@@ -125,6 +128,7 @@
 "Checking for the latest macOS…" = "Checking for the latest macOS…";
 "Checking the Windows installer…" = "Checking the Windows installer…";
 "Choose" = "Choose";
+"Choose CD Image…" = "Choose CD Image…";
 "Choose D3DMetal…" = "Choose D3DMetal…";
 "Choose File…" = "Choose File…";
 "Choose Folder…" = "Choose Folder…";
@@ -135,6 +139,8 @@
 "Choose a macOS restore image (IPSW) for Apple silicon." = "Choose a macOS restore image (IPSW) for Apple silicon.";
 "Choose a script to run in the new virtual machine the first time it starts." = "Choose a script to run in the new virtual machine the first time it starts.";
 "Choose an ARM64 Linux installer image." = "Choose an ARM64 Linux installer image.";
+"Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders." = "Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders.";
+"Choose an image of your BeOS 5 CD for Intel processors." = "Choose an image of your BeOS 5 CD for Intel processors.";
 "Choose disc images (ISO) or disk images to plug into “%@” as USB drives." = "Choose disc images (ISO) or disk images to plug into “%@” as USB drives.";
 "Choose folders to share with “%@”." = "Choose folders to share with “%@”.";
 "Choose the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, or the D3DMetal.framework in it." = "Choose the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, or the D3DMetal.framework in it.";
@@ -296,10 +302,13 @@
 "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):" = "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):";
 "For %@. They run in the order you add them." = "For %@. They run in the order you add them.";
 "For Arm" = "For Arm";
+"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:";
 "Force Stop" = "Force Stop";
+"Found “%@” for Intel processors." = "Found “%@” for Intel processors.";
 "From a File" = "From a File";
 "From a file" = "From a file";
 "From a template" = "From a template";
+"From your CD" = "From your CD";
 "From your folder" = "From your folder";
 "Full Name" = "Full Name";
 "GB" = "GB";
@@ -323,6 +332,7 @@
 "If you quit now, this is cancelled. A download carries on where it stopped the next time you create the virtual machine; an installation starts over." = "If you quit now, this is cancelled. A download carries on where it stopped the next time you create the virtual machine; an installation starts over.";
 "If your Mac crashes or loses power while the machine runs, what the guest wrote in its last second can be lost. The disk itself comes back whole." = "If your Mac crashes or loses power while the machine runs, what the guest wrote in its last second can be lost. The disk itself comes back whole.";
 "Images appear in the guest as USB drives. Eject a drive in the guest before ejecting it here, or the guest may lose what it was still writing." = "Images appear in the guest as USB drives. Eject a drive in the guest before ejecting it here, or the guest may lose what it was still writing.";
+"In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu." = "In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu.";
 "In Your Folder, but Not a Script" = "In Your Folder, but Not a Script";
 "In use by “%@”" = "In use by “%@”";
 "Install" = "Install";
@@ -427,6 +437,7 @@
 "On" = "On";
 "On a disk that isn't connected" = "On a disk that isn't connected";
 "On “%@”, which isn't connected" = "On “%@”, which isn't connected";
+"Once BeOS Is Running" = "Once BeOS Is Running";
 "One virtual machine that is running or busy stays as it is." = "One virtual machine that is running or busy stays as it is.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template";
 "Open" = "Open";
@@ -457,6 +468,7 @@
 "Power and actions" = "Power and actions";
 "Preparing disk…" = "Preparing disk…";
 "Preparing…" = "Preparing…";
+"Press Control-Option to get the pointer back" = "Press Control-Option to get the pointer back";
 "Processor and Memory" = "Processor and Memory";
 "Processors" = "Processors";
 "Processors, memory, display and sound." = "Processors, memory, display and sound.";
@@ -475,6 +487,7 @@
 "Reach a port in the guest as localhost on this Mac." = "Reach a port in the guest as localhost on this Mac.";
 "Read Only" = "Read Only";
 "Reading stays as fast or gets faster. Writing gets slower, which a machine that writes a lot will notice." = "Reading stays as fast or gets faster. Writing gets slower, which a machine that writes a lot will notice.";
+"Reading the BeOS CD…" = "Reading the BeOS CD…";
 "Recommended for a desktop. Without it, the machine's processors draw everything on the screen." = "Recommended for a desktop. Without it, the machine's processors draw everything on the screen.";
 "Refresh" = "Refresh";
 "Refresh Interfaces" = "Refresh Interfaces";
@@ -694,6 +707,7 @@
 "The virtual machines that were made from it aren't changed." = "The virtual machines that were made from it aren't changed.";
 "The virtual network isn't available." = "The virtual network isn't available.";
 "Their disks and snapshots are deleted immediately. This can't be undone." = "Their disks and snapshots are deleted immediately. This can't be undone.";
+"There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86." = "There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86.";
 "There's no D3DMetal.framework in “%@”. Open the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, and choose it." = "There's no D3DMetal.framework in “%@”. Open the Game Porting Toolkit's “Evaluation environment for Windows games” disk image, and choose it.";
 "They are moved to the Trash with their disks and snapshots." = "They are moved to the Trash with their disks and snapshots.";
 "They couldn't be removed from %@. The virtual machine no longer uses them, and you can delete them." = "They couldn't be removed from %@. The virtual machine no longer uses them, and you can delete them.";
@@ -710,9 +724,11 @@
 "This copy of TESSERaCT is missing “%@”." = "This copy of TESSERaCT is missing “%@”.";
 "This copy of TESSERaCT was built without QEMU, which runs Windows guests and Linux guests with graphics acceleration." = "This copy of TESSERaCT was built without QEMU, which runs Windows guests and Linux guests with graphics acceleration.";
 "This copy of TESSERaCT was built without QEMU, which runs Windows." = "This copy of TESSERaCT was built without QEMU, which runs Windows.";
+"This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on." = "This copy of TESSERaCT was built without the x86 QEMU that BeOS runs on.";
 "This copy of TESSERaCT was built without what runs D3DMetal, so Windows machines have Direct3D 11 only." = "This copy of TESSERaCT was built without what runs D3DMetal, so Windows machines have Direct3D 11 only.";
 "This copy of TESSERaCT's display can't show the guest's windows one by one." = "This copy of TESSERaCT's display can't show the guest's windows one by one.";
 "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them." = "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them.";
+"This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD.";
 "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:" = "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:";
 "This virtual machine has no network interface." = "This virtual machine has no network interface.";
 "This virtual machine was created by a newer version of TESSERaCT (schema %lld)." = "This virtual machine was created by a newer version of TESSERaCT (schema %lld).";

@@ -23,6 +23,7 @@ public enum HostResources {
         case .macOS: 128 * gibibyte
         case .linux: 64 * gibibyte
         case .windows: 128 * gibibyte
+        case .beos: 4 * gibibyte
         }
     }
 

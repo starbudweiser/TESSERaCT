@@ -23,6 +23,8 @@ public final class QEMUBackendProvider: VMBackendProvider {
     /// Whether this copy of the app can run machines on QEMU.
     public var isAvailable: Bool { installation != nil }
 
+    /// Whether it can run BeOS, which takes the x86 QEMU.
+    public var canRunBeOS: Bool { installation?.supportsBeOS ?? false }
     /// Whether this copy of the app's QEMU lets a guest draw with the Mac's GPU.
     public var canAccelerateGraphics: Bool { installation?.acceleratesGraphics ?? false }
     /// Whether it lets a Windows guest do so, which takes Direct3D besides.
@@ -45,7 +47,8 @@ public final class QEMUBackendProvider: VMBackendProvider {
         // gets the one that follows the window once it has the driver for it.
         let isRestoring = machine.state == .restoring
         let current = machine.configuration
-        let adapter: DisplayAdapter = if isRestoring {
+        // BeOS draws on a plain VGA card, which the app shows like any other framebuffer.
+        let adapter: DisplayAdapter = if isRestoring || current.os.family == .beos {
             current.display.adapter ?? .framebuffer
         } else if current.os.family == .linux {
             // Linux brings the driver for a virtio GPU along, whether it draws with the Mac's GPU or not.

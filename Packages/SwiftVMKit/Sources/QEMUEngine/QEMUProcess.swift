@@ -236,7 +236,7 @@ final class QEMUProcess: @unchecked Sendable {
 
     /// Whether a process started with `arguments` is a QEMU that runs the machine with `machineID`.
     static func isQEMU(_ arguments: [String], runningMachine machineID: UUID) -> Bool {
-        guard let program = arguments.first, URL(fileURLWithPath: program).lastPathComponent == "qemu-system-aarch64",
+        guard let program = arguments.first, ["qemu-system-aarch64", "qemu-system-i386"].contains(URL(fileURLWithPath: program).lastPathComponent),
               let flag = arguments.firstIndex(of: "-uuid"), arguments.indices.contains(flag + 1)
         else { return false }
         return arguments[flag + 1].lowercased() == machineID.uuidString.lowercased()
