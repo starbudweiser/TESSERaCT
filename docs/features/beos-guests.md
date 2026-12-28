@@ -37,15 +37,22 @@ mode**, **Return to main menu** and **Continue booting**.
 
 ## Colour and screen size
 
-BeOS has no driver for the emulated graphics card and starts in grey at 640 by
-480. In BeOS's Terminal (in **apps**):
+BeOS has no driver for the emulated graphics card. When it creates the machine,
+TESSERaCT writes the VESA driver's settings file into the CD's BeOS files:
+1024 by 768, 16-bit colour. The installer copies it, so the installed BeOS
+starts that way. The CD itself, installer included, stays in grey at 640 by 480.
+
+For another mode, in BeOS's Terminal (in **apps**), then restart BeOS:
 
 ```sh
-mkdir -p ~/config/settings/kernel/drivers
-echo "mode 1024 768 16" > ~/config/settings/kernel/drivers/vesa
+echo "mode 1280 1024 16" > ~/config/settings/kernel/drivers/vesa
 ```
 
-Restart BeOS.
+The window takes the size of BeOS's screen, one BeOS pixel for each point of the
+Mac's screen.
+
+BeOS starts with a US keyboard layout. Pick another in **Keymap**, in its
+preferences.
 
 ## Mouse
 

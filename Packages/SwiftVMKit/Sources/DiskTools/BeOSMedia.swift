@@ -92,11 +92,24 @@ public enum BeOSMedia {
         throw MediaError.noIntelSystem
     }
 
-    /// Writes the CD the machine starts from to `disc` and BeOS's files to `system`.
+    /// The screen BeOS starts with. It has no driver for the emulated card, and its own VESA one is
+    /// off until a settings file names a mode: without it, 640 by 480 in grey.
+    static let displayMode = "mode 1024 768 16\n"
+
+    /// Writes the CD the machine starts from to `disc` and BeOS's files to `system`, set to start in
+    /// colour. Its installer takes that setting along.
     public static func extract(from url: URL, disc: URL, system: URL) throws {
         let layout = try inspect(url)
         try copy(url, layout: layout, from: 0, count: layout.bootSectors, to: disc)
         try copy(url, layout: layout, from: layout.systemSector, count: layout.systemSectors, to: system)
+        setDisplayMode(onVolume: system)
+    }
+
+    static func setDisplayMode(onVolume url: URL) {
+        // A CD whose files are laid out otherwise still installs, in grey.
+        try? BeFileSystem.add(
+            "vesa", contents: Data(displayMode.utf8), to: ["home", "config", "settings", "kernel", "drivers"],
+            like: ["sample", "vesa"], onVolume: url)
     }
 
     private static func copy(_ url: URL, layout: Layout, from first: Int, count: Int, to destination: URL) throws {

@@ -80,9 +80,10 @@ struct MachineView: View {
             Text(error.message)
         }
         // A guest that keeps the size it started at is shown sharp: the window takes that size as it
-        // opens, and again once the guest has started at another.
+        // opens, and again once the guest has started at another. BeOS chooses its size itself, and
+        // the window follows it.
         .onChange(of: machine.displaySize, initial: true) {
-            if machine.startsAtDisplaySize, machine.hasStartingDisplaySize {
+            if followsGuestSize || machine.startsAtDisplaySize && machine.hasStartingDisplaySize {
                 sharpFits += 1
             }
         }
@@ -158,13 +159,24 @@ struct MachineView: View {
         if let displayView = machine.displayView {
             MachineDisplayView(
                 displayView: displayView,
-                // Not the firmware's sizes the display shows on its way to its own.
-                sharpFit: machine.startsAtDisplaySize && machine.hasStartingDisplaySize
-                    ? machine.displaySize.map { DisplayFit(size: $0, request: sharpFits) } : fixedDisplayFit,
+                sharpFit: windowFit,
                 appliedFit: appliedSharpFit
             )
             .accessibilityLabel("Display of \(machine.name)")
         }
+    }
+
+    /// A guest that sets its own screen size, and that the window can't ask for another. It knows
+    /// nothing of Retina screens: one of its pixels is one point of the Mac's screen.
+    private var followsGuestSize: Bool { machine.configuration.os.family == .beos }
+
+    private var windowFit: DisplayFit? {
+        if followsGuestSize {
+            return machine.displaySize.map { DisplayFit(size: $0, request: sharpFits, pixelsPerPoint: 1) }
+        }
+        // Not the firmware's sizes the display shows on its way to its own.
+        return machine.startsAtDisplaySize && machine.hasStartingDisplaySize
+            ? machine.displaySize.map { DisplayFit(size: $0, request: sharpFits) } : fixedDisplayFit
     }
 
     /// A display that doesn't follow the window has a size of its own (Settings → Display): the window
@@ -248,6 +260,8 @@ struct MachineView: View {
 struct DisplayFit: Equatable {
     var size: DisplayPixels
     var request: Int
+    /// `nil` for the screen's own: one pixel of the guest for one of the screen's.
+    var pixelsPerPoint: CGFloat?
 }
 
 /// The last ``DisplayFit`` a machine's window took.
@@ -294,7 +308,7 @@ final class DisplayContainerView: NSView {
         else { return }
         pendingFit = nil
         appliedFit.request = fit.request
-        let scale = window.backingScaleFactor
+        let scale = fit.pixelsPerPoint ?? window.backingScaleFactor
         // What the window has besides the display, which takes the room below its title bar and toolbar.
         // The display's own view may not have been laid out to that yet.
         let extraWidth = window.frame.width - window.contentLayoutRect.width
