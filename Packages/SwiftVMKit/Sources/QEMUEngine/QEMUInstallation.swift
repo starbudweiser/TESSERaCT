@@ -18,6 +18,14 @@ public struct QEMUInstallation: Sendable, Hashable {
         FileManager.default.isExecutableFile(atPath: pcProgram.path)
     }
 
+    /// `qemu-system-x86_64`, the PC that Haiku runs on. Custom builds can leave it out.
+    public var pc64Program: URL { program.deletingLastPathComponent().appending(path: "qemu-system-x86_64") }
+
+    /// Whether Haiku machines can run.
+    public var supportsHaiku: Bool {
+        FileManager.default.isExecutableFile(atPath: pc64Program.path)
+    }
+
     /// The folder QEMU looks for its data in: the firmware and the keyboard layout its VNC server wants.
     public var dataDirectory: URL
     /// Whether it has what lets a guest draw with the Mac's GPU: SPICE with OpenGL, and the library the

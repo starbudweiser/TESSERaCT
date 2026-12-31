@@ -69,7 +69,7 @@ struct BeOSMachineForm: View {
     private var installSection: some View {
         Section {
             Text("In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu.")
-            Text("Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here.")
+            Text("Once installed, BeOS starts at 1600 × 1200 in 65,000 colours, the most it can show here.")
         } header: {
             Text("Once BeOS Is Running")
         }

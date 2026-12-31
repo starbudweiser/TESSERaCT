@@ -40,6 +40,20 @@ nonisolated struct DiscoveryState: Codable, Sendable, Equatable {
     var detected: [String: Detected] = [:]
     /// The systems whose image the last look found to be gone.
     var unavailable: Set<String> = []
+    /// Where each system's image was looked for when it was found.
+    var sources: [String: DiscoverySource]? = [:]
+
+    /// Forgets what was found for a system the catalogue now looks for somewhere else.
+    mutating func discard(changedIn catalog: DiscoveryCatalog) {
+        for entry in catalog.entries where verified[entry.id] != nil && sources?[entry.id] != entry.source {
+            verified[entry.id] = nil
+            verifiedAt[entry.id] = nil
+            detected[entry.id] = nil
+            unavailable.remove(entry.id)
+            lastRefresh = nil
+        }
+        if sources == nil { sources = [:] }
+    }
 }
 
 /// The catalogue of systems to try: kept up to date in the background, with a selection that changes.
@@ -88,6 +102,7 @@ final class DiscoveryService {
         } else {
             state = DiscoveryState()
         }
+        state.discard(changedIn: catalog)
     }
 
     /// Sets the day the selection is made for. For tests, which can't wait for midnight.
@@ -159,6 +174,7 @@ final class DiscoveryService {
             reachedNetwork = true
             if http.statusCode == 200, let fresh = try? DiscoveryCatalog.decode(data), fresh.revision >= catalog.revision {
                 catalog = fresh
+                state.discard(changedIn: fresh)
                 state.etag = http.value(forHTTPHeaderField: "ETag")
                 try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 try? data.write(to: directory.appending(path: "catalogue.json"), options: .atomic)
@@ -192,6 +208,7 @@ final class DiscoveryService {
                 reachedNetwork = true
                 gone.remove(id)
                 state.verified[id] = snapshot
+                state.sources?[id] = catalog.entries.first { $0.id == id }?.source
                 state.verifiedAt[id] = date
                 let previous = state.detected[id]
                 if previous?.version != snapshot.version {

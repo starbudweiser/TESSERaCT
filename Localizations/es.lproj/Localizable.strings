@@ -105,8 +105,6 @@
 "Automatically download and install updates" = "Descargar e instalar actualizaciones automáticamente";
 "Automation" = "Automatización";
 "BeOS 5 CD" = "CD de BeOS 5";
-"BeOS has no shared folders." = "BeOS no tiene carpetas compartidas.";
-"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS admite un disco al arrancar. Apágalo y después inserta el disco.";
 "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest." = "La red en puente da al invitado su propia dirección en tu red local. Elige Ethernet para la detección de dispositivos locales. Apaga la máquina antes de cambiar de red o de dirección MAC. Cambiar la dirección MAC también puede requerir actualizar los ajustes de red dentro del invitado.";
 "Bridged networking isn't available in this copy of TESSERaCT." = "La red en puente no está disponible en esta copia de TESSERaCT.";
 "Bridged: %@ (%@)" = "Puente: %1$@ (%2$@)";
@@ -319,6 +317,7 @@
 "Graphics acceleration (experimental)" = "Aceleración gráfica (experimental)";
 "Graphics acceleration needs QEMU with OpenGL, which this copy of TESSERaCT was built without." = "La aceleración gráfica necesita QEMU con OpenGL, y esta copia de TESSERaCT se compiló sin él.";
 "Guest port" = "Puerto invitado";
+"Haiku runs on an emulated PC, slower than a native system. In Haiku, choose Install Haiku, then format the prepared partition and install on it." = "Haiku funciona en un PC emulado, más lento que un sistema nativo. En Haiku, elige Instalar Haiku, formatea la partición preparada e instala en ella.";
 "Hand this device to the virtual machine, or give it back to this Mac" = "Entregar este dispositivo a la máquina virtual o devolverlo a este Mac";
 "Hardware" = "Hardware";
 "How ssh and tctl reach the virtual machine." = "Cómo acceden ssh y tctl a la máquina virtual.";
@@ -437,7 +436,7 @@
 "On a disk that isn't connected" = "En un disco no conectado";
 "On “%@”, which isn't connected" = "En “%@”, que no está conectado";
 "Once BeOS Is Running" = "Cuando BeOS esté en marcha";
-"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Una vez instalado, BeOS arranca a 1920 × 1080 con 65 000 colores, el máximo que puede mostrar aquí.";
+"Once installed, BeOS starts at 1600 × 1200 in 65,000 colours, the most it can show here." = "Una vez instalado, BeOS arranca a 1600 × 1200 con 65 000 colores, el máximo que puede mostrar aquí.";
 "One virtual machine that is running or busy stays as it is." = "Una máquina virtual que está en ejecución u ocupada se queda como está.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Solo una instantánea tomada con la máquina virtual apagada se puede guardar como plantilla";
 "Open" = "Abierto";
@@ -729,6 +728,8 @@
 "This copy of TESSERaCT's display can't show the guest's windows one by one." = "La pantalla de esta copia de TESSERaCT no puede mostrar las ventanas del invitado una a una.";
 "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them." = "Esta copia de la app no puede usar dispositivos USB: se compiló sin el perfil de aprovisionamiento que macOS exige para ellos.";
 "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "Este archivo no es una imagen de CD que TESSERaCT pueda leer. Elige una imagen ISO, Toast, BIN o IMG del CD de BeOS 5 completo.";
+"This machine takes a disc when it starts. Shut it down, then insert the disc." = "Esta máquina admite un disco al arrancar. Apágala y después inserta el disco.";
+"This system has no shared folders." = "Este sistema no tiene carpetas compartidas.";
 "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:" = "Este sistema no ha sido configurado por TESSERaCT, así que no monta las carpetas compartidas por sí mismo. Con las herramientas del invitado instaladas (Instalar herramientas del invitado… en el menú Máquina virtual), se montan cada vez que se ejecuta. Sin ellas, ejecuta esto en la terminal del invitado:";
 "This virtual machine has no network interface." = "Esta máquina virtual no tiene ninguna interfaz de red.";
 "This virtual machine was created by a newer version of TESSERaCT (schema %lld)." = "Esta máquina virtual fue creada por una versión más reciente de TESSERaCT (esquema %lld).";

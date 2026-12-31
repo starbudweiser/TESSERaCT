@@ -105,8 +105,6 @@
 "Automatically download and install updates" = "Automatically download and install updates";
 "Automation" = "Automation";
 "BeOS 5 CD" = "BeOS 5 CD";
-"BeOS has no shared folders." = "BeOS has no shared folders.";
-"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS takes a disc when it starts. Shut it down, then insert the disc.";
 "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest." = "Bridged networking gives the guest its own address on your LAN. Choose Ethernet for local device discovery. Shut down the machine before changing networks or its MAC address. Changing the MAC address may also require updating network settings inside the guest.";
 "Bridged networking isn't available in this copy of TESSERaCT." = "Bridged networking isn't available in this copy of TESSERaCT.";
 "Bridged: %@ (%@)" = "Bridged: %@ (%@)";
@@ -319,6 +317,7 @@
 "Graphics acceleration (experimental)" = "Graphics acceleration (experimental)";
 "Graphics acceleration needs QEMU with OpenGL, which this copy of TESSERaCT was built without." = "Graphics acceleration needs QEMU with OpenGL, which this copy of TESSERaCT was built without.";
 "Guest port" = "Guest port";
+"Haiku runs on an emulated PC, slower than a native system. In Haiku, choose Install Haiku, then format the prepared partition and install on it." = "Haiku runs on an emulated PC, slower than a native system. In Haiku, choose Install Haiku, then format the prepared partition and install on it.";
 "Hand this device to the virtual machine, or give it back to this Mac" = "Hand this device to the virtual machine, or give it back to this Mac";
 "Hardware" = "Hardware";
 "How ssh and tctl reach the virtual machine." = "How ssh and tctl reach the virtual machine.";
@@ -437,7 +436,7 @@
 "On a disk that isn't connected" = "On a disk that isn't connected";
 "On “%@”, which isn't connected" = "On “%@”, which isn't connected";
 "Once BeOS Is Running" = "Once BeOS Is Running";
-"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here.";
+"Once installed, BeOS starts at 1600 × 1200 in 65,000 colours, the most it can show here." = "Once installed, BeOS starts at 1600 × 1200 in 65,000 colours, the most it can show here.";
 "One virtual machine that is running or busy stays as it is." = "One virtual machine that is running or busy stays as it is.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template";
 "Open" = "Open";
@@ -729,6 +728,8 @@
 "This copy of TESSERaCT's display can't show the guest's windows one by one." = "This copy of TESSERaCT's display can't show the guest's windows one by one.";
 "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them." = "This copy of the app can't use USB devices: it was built without the provisioning profile that macOS wants for them.";
 "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD.";
+"This machine takes a disc when it starts. Shut it down, then insert the disc." = "This machine takes a disc when it starts. Shut it down, then insert the disc.";
+"This system has no shared folders." = "This system has no shared folders.";
 "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:" = "This system wasn't set up by TESSERaCT, so it doesn't mount shared folders by itself. With the guest tools installed (Install Guest Tools… in the Virtual Machine menu) they are mounted whenever it runs. Without them, run this in the guest's terminal:";
 "This virtual machine has no network interface." = "This virtual machine has no network interface.";
 "This virtual machine was created by a newer version of TESSERaCT (schema %lld)." = "This virtual machine was created by a newer version of TESSERaCT (schema %lld).";

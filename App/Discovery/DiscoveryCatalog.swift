@@ -86,6 +86,10 @@ nonisolated struct DiscoveryEntry: Codable, Sendable, Hashable, Identifiable {
     /// The day the entry was put forward, as `yyyy-MM-dd`.
     var rotationDate: String?
     var defaults: Defaults
+    /// The processor the system is for, when it isn't the Mac's: `x86_64`.
+    var arch: String?
+    /// Haiku for Intel processors runs on the emulated PC.
+    var isHaikuPC: Bool { id == "haiku" && arch == "x86_64" }
     /// What the desktop looks like.
     var screenshot: DiscoveryScreenshot?
     var source: DiscoverySource

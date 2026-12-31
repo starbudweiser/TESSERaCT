@@ -140,6 +140,9 @@ struct NewMachineView: View {
                     LinuxMachineForm(source: sourceBinding, mode: modeBinding, initialDisc: initialDisc, onReady: onReady)
                 case .windows:
                     WindowsMachineForm(source: sourceBinding, mode: modeBinding, initialDisc: initialDisc, onReady: onReady)
+                // Haiku comes from the catalogue, not from this window.
+                case .haiku:
+                    EmptyView()
                 case .beos:
                     BeOSMachineForm(source: sourceBinding, onReady: onReady)
                 }

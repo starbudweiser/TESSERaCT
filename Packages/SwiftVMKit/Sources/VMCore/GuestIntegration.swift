@@ -75,8 +75,8 @@ public enum GuestIntegration {
             ErrorText.localized("The recovery system is moved to the end of the disk, so that the startup volume gets the new space.")
         case .windows:
             "Afterwards, extend the volume inside the guest in Disk Management."
-        case .beos:
-            "BeOS can't grow its file system: the new space takes a partition of its own."
+        case .beos, .haiku:
+            "Its file system can't grow: the new space takes a partition of its own."
         }
     }
 

@@ -568,12 +568,16 @@ struct DiscoveryCreateSheet: View {
                     Stepper("Processors: \(cpuCount)", value: $cpuCount, in: 1...HostResources.cpuCount)
                     Stepper("Memory: \(memoryGigabytes) GB", value: $memoryGigabytes, in: 1...Int(HostResources.maximumGuestMemorySize / HostResources.gibibyte))
                     Stepper("Disk Size: \(diskGigabytes) GB", value: $diskGigabytes, in: 4...HostResources.maximumDiskGigabytes, step: 4)
-                    Picker("Engine", selection: $engine) {
-                        Text("Apple Virtualization").tag(DiscoveryEntry.Engine.virtualization)
-                        Text(verbatim: "QEMU").tag(DiscoveryEntry.Engine.qemu)
+                    if !item.entry.isHaikuPC {
+                        Picker("Engine", selection: $engine) {
+                            Text("Apple Virtualization").tag(DiscoveryEntry.Engine.virtualization)
+                            Text(verbatim: "QEMU").tag(DiscoveryEntry.Engine.qemu)
+                        }
                     }
                 } footer: {
-                    Text(engine == .qemu
+                    Text(item.entry.isHaikuPC
+                         ? String(localized: "Haiku runs on an emulated PC, slower than a native system. In Haiku, choose Install Haiku, then format the prepared partition and install on it.")
+                         : engine == .qemu
                          ? String(localized: "QEMU starts almost any system that boots with UEFI, at a fixed display size.")
                          : String(localized: "Apple's virtualization is the fastest, and its display follows the window."))
                 }

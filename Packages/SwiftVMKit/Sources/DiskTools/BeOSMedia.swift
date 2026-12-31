@@ -93,8 +93,9 @@ public enum BeOSMedia {
     }
 
     /// The screen BeOS starts with. It has no driver for the emulated card, and its own VESA one is
-    /// off until a settings file names a mode: without it, 640 by 480 in grey. It draws in 16 bits at most.
-    static let displayMode = "mode 1920 1080 16\n"
+    /// off until a settings file names a mode: without it, 640 by 480 in grey. It draws in 16 bits at most,
+    /// and its desktop only fills the classic 4:3 and 5:4 sizes: with a wider one it stays 640 by 480 in a corner.
+    static let displayMode = "mode 1600 1200 16\n"
 
     /// Writes the CD the machine starts from to `disc` and BeOS's files to `system`, set to start in
     /// colour. Its installer takes that setting along.

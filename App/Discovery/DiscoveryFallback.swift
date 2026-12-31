@@ -11,8 +11,8 @@ nonisolated enum DiscoveryFallback {
     static let json = #"""
 {
   "schema": 1,
-  "revision": 7,
-  "updatedAt": "2026-11-26",
+  "revision": 8,
+  "updatedAt": "2026-12-31",
   "entries": [
     {
       "id": "freebsd",
@@ -670,53 +670,50 @@ nonisolated enum DiscoveryFallback {
       "name": "Haiku",
       "family": "other",
       "summary": {
-        "en": "The open-source heir of BeOS: a fast, coherent desktop built from scratch, with its own filesystem and a charming 90s design. The ARM64 port is experimental, from the daily build.",
-        "fr": "L'héritier libre de BeOS : un bureau rapide et cohérent, écrit de zéro, avec son propre système de fichiers et un charme des années 90. Le portage ARM64 est expérimental, issu de la version du jour.",
-        "es": "El heredero libre de BeOS: un escritorio rápido y coherente, escrito desde cero, con su propio sistema de archivos y el encanto de los años 90. El port ARM64 es experimental, de la compilación del día.",
-        "it": "L'erede libero di BeOS: un desktop veloce e coerente, scritto da zero, con un filesystem proprio e il fascino degli anni '90. Il port ARM64 è sperimentale, dalla build del giorno."
+        "en": "The open-source heir of BeOS: a fast, coherent desktop written from scratch, with its own file system. Official release for Intel processors, run on an emulated PC.",
+        "fr": "L'héritier libre de BeOS : un bureau rapide et cohérent, écrit de zéro, avec son propre système de fichiers. Version officielle pour processeurs Intel, sur un PC émulé.",
+        "es": "El heredero libre de BeOS: un escritorio rápido y coherente, escrito desde cero, con su propio sistema de archivos. Versión oficial para procesadores Intel, en un PC emulado.",
+        "it": "L'erede libero di BeOS: un desktop veloce e coerente, scritto da zero, con un file system proprio. Versione ufficiale per processori Intel, su un PC emulato."
       },
       "tags": [
         "unusual",
         "desktop",
-        "retro",
-        "experimental"
+        "retro"
       ],
       "featured": false,
       "color": "#e8a317",
       "defaults": {
-        "cpuCount": 2,
+        "cpuCount": 4,
         "memoryGB": 2,
-        "diskGB": 8,
-        "engine": "qemu",
-        "diskBus": "usb"
+        "diskGB": 16,
+        "engine": "qemu"
       },
       "source": {
         "kind": "listing",
-        "archive": "zip",
-        "member": ".image",
-        "media": "disk",
-        "absoluteLinks": true,
-        "indexURL": "https://download.haiku-os.org/nightly-images/arm64/",
-        "filePattern": "haiku-master-hrev[0-9]+-arm64-mmc\\.zip",
-        "versionPattern": "(hrev[0-9]+)",
+        "media": "disc",
+        "indexURL": "https://mirrors.rit.edu/haiku/",
+        "dirPattern": "r1beta[0-9]+/",
+        "filePattern": "haiku-r1beta[0-9]+-x86_64-anyboot\\.iso",
+        "versionPattern": "haiku-(r1beta[0-9]+)",
         "checksum": {
           "url": "{url}.sha256",
           "algorithm": "sha256"
         }
       },
       "snapshot": {
-        "version": "hrev60437",
-        "url": "https://haiku-nightly.cdn.haiku-os.org/arm64/haiku-master-hrev60437-arm64-mmc.zip",
+        "version": "r1beta6",
+        "url": "https://mirrors.rit.edu/haiku/r1beta6/haiku-r1beta6-x86_64-anyboot.iso",
         "algorithm": "sha256",
-        "digest": "e838b242881baed20e191107eb3ab5bb26a7692c81b58b4b8a624fa3e2afb13d",
-        "bytes": 58819611,
-        "date": "2026-11-19"
+        "digest": "bb7743474fd175aea511be1799764ba054465285bbdf54c4722ca61d1fb4f5c9",
+        "bytes": 1477246976,
+        "date": "2026-08-26"
       },
       "screenshot": {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Haiku_R1_Beta_3_desktop_screenshot.png?width=1040",
         "credit": "Wikimedia Commons",
         "page": "https://commons.wikimedia.org/wiki/File:Haiku_R1_Beta_3_desktop_screenshot.png"
-      }
+      },
+      "arch": "x86_64"
     },
     {
       "id": "redox",

@@ -194,7 +194,7 @@ extension AppModel {
     @discardableResult
     func create(_ request: DiscoveryInstallRequest, onReady: @escaping (VirtualMachine) -> Void = { _ in }) -> MachineCreation {
         let entry = request.item.entry
-        let os = GuestOS(family: .linux, distribution: entry.id, productName: entry.name)
+        let os = GuestOS(family: entry.isHaikuPC ? .haiku : .linux, distribution: entry.id, productName: entry.name)
         let creation = MachineCreation(name: request.name, os: os)
         creation.discoveryID = entry.id
         return run(creation, onReady: onReady) { creation in
@@ -404,6 +404,9 @@ extension AppModel {
         if request.engine == .qemu, qemuProvider == nil {
             throw VMError.unsupportedEngine(.qemu)
         }
+        if os.family == .haiku, qemuProvider?.canRunHaiku != true {
+            throw QEMUError.notInstalled
+        }
         // The image is looked for again just now, and the machine is made from what is found, so that a
         // version that was replaced since the catalogue was read is not asked for.
         creation.update(ErrorText.localized("Checking for the latest \(name) image…"))
@@ -428,12 +431,44 @@ extension AppModel {
         if source.media == .disk, let format = source.archive {
             return try await performDiscoveryDiskCreate(request, os: os, archive: downloaded, format: format, creation: creation)
         }
+        if os.family == .haiku {
+            return try performHaikuCreate(request, os: os, disc: media)
+        }
         let installer = LinuxInstallerRequest(
             name: request.name, media: .localFile(media),
             cpuCount: request.cpuCount, memorySize: request.memorySize, diskCapacity: request.diskCapacity,
             engine: request.engine, location: request.location
         )
         return try await performInstallerCreate(installer, os: os, creation: creation)
+    }
+
+    /// Haiku's disc, and a disk with a partition ready for its installer to format.
+    private func performHaikuCreate(_ request: DiscoveryInstallRequest, os: GuestOS, disc: URL) throws -> VirtualMachine {
+        try prepareLocation(request.location)
+        let disk = DiskConfiguration(fileName: "disk.img", capacity: request.diskCapacity, bus: .virtio, format: .raw)
+        let configuration = VMConfiguration(
+            name: request.name,
+            os: os,
+            engine: .qemu,
+            cpuCount: request.cpuCount,
+            memorySize: request.memorySize,
+            disks: [disk],
+            removableImages: [RemovableImage(url: disc, readOnly: true)],
+            display: DisplayConfiguration(),
+            networkInterfaces: [NetworkInterfaceConfiguration()],
+            clipboard: ClipboardConfiguration(isShared: false)
+        )
+        let bundle = try VMBundle.create(at: library.makeStagingBundleURL(in: request.location), configuration: configuration)
+        do {
+            let diskURL = bundle.diskURL(for: disk)
+            try DiskService.createBlankDisk(at: diskURL, capacity: disk.capacity, format: disk.format)
+            // The same table as BeOS's: Haiku's file system is its heir and boots the same way.
+            try BeOSMedia.partition(diskAt: diskURL)
+            return try addToLibrary(staged: bundle)
+        } catch {
+            library.discard(staged: bundle)
+            throw error
+        }
     }
 
     private func unpack(

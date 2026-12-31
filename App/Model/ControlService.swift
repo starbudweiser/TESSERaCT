@@ -808,7 +808,7 @@ extension AppModel {
             case .windows:
                 // Windows Setup is told to log in by itself, for good.
                 hasDesktop = true
-            case .beos:
+            case .beos, .haiku:
                 // No agent, so nothing on its desktop can be told apart.
                 return .ready
             case .macOS, .linux:

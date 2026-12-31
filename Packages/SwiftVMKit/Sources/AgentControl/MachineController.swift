@@ -781,7 +781,7 @@ enum GuestCommands {
             // `start` takes its first quoted word as a window's title.
             return ["cmd.exe", "/c", "start", "", windowsWord(what)]
         // No agent runs in BeOS: there is nothing to run these.
-        case .beos:
+        case .beos, .haiku:
             return []
         }
     }
@@ -831,7 +831,7 @@ enum GuestCommands {
         switch family {
         case .macOS: ["/usr/bin/pbpaste"]
         case .linux: ["/bin/sh", "-c", linuxClipboard]
-        case .beos: []
+        case .beos, .haiku: []
         case .windows: powershell("[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false; Get-Clipboard -Raw")
         }
     }
@@ -840,7 +840,7 @@ enum GuestCommands {
         switch family {
         case .macOS: ["/usr/bin/pbcopy"]
         case .linux: ["/bin/sh", "-c", linuxSetClipboard]
-        case .beos: []
+        case .beos, .haiku: []
         case .windows: powershell("$s = [Console]::OpenStandardInput(); $m = New-Object IO.MemoryStream; $s.CopyTo($m); Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString($m.ToArray()))")
         }
     }

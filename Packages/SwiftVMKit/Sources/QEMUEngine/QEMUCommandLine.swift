@@ -179,7 +179,7 @@ public struct QEMUCommandLine: Sendable {
     }
 
     public func arguments() throws -> [String] {
-        if configuration.os.family == .beos {
+        if configuration.os.family.isEmulatedPC {
             return try pcArguments()
         }
         let accelerated = display == .virtioGPU3D
@@ -354,7 +354,7 @@ public struct QEMUCommandLine: Sendable {
         return arguments
     }
 
-    // MARK: The PC that BeOS runs on
+    // MARK: The PC that BeOS and Haiku run on
 
     /// The PC, by its version, as ``machineType`` is.
     public static let pcMachineType = "pc-i440fx-11.1"
@@ -362,8 +362,12 @@ public struct QEMUCommandLine: Sendable {
     /// BeOS 5 dates from 2000 and knows the PC of that time: a BIOS, IDE disks, a PS/2 keyboard and
     /// mouse, a VGA card, an NE2000 and a Sound Blaster. Its kernel stops on a processor younger than
     /// the Pentium III's and on more than a gigabyte of memory. An Ensoniq sound card freezes it.
+    ///
+    /// Haiku runs on the 64-bit one, with several processors, a card for its network and its sound that
+    /// it has drivers for, and a tablet, so its pointer goes where the Mac's is.
     func pcArguments() throws -> [String] {
-        let memory = min(max(configuration.memorySize >> 20, 128), 768)
+        let isHaiku = configuration.os.family == .haiku
+        let memory = isHaiku ? configuration.memorySize >> 20 : min(max(configuration.memorySize >> 20, 128), 768)
         // Until BeOS is on the disk, the machine starts from the CD, with BeOS's files next to the disk.
         let installsBeOS = configuration.systemDisk.map { !BeOSMedia.isInstalled(onDiskAt: bundle.diskURL(for: $0)) } ?? false
             && FileManager.default.fileExists(atPath: bundle.beosDiscURL.path)
@@ -371,14 +375,15 @@ public struct QEMUCommandLine: Sendable {
             "-nodefaults", "-no-user-config",
             "-name", "guest=" + Self.escaped(configuration.name),
             "-machine", Self.pcMachineType,
-            "-accel", "tcg",
-            "-cpu", "pentium2",
-            "-smp", "1",
+            "-accel", isHaiku ? "tcg,thread=multi" : "tcg",
+            "-cpu", isHaiku ? "max" : "pentium2",
+            "-smp", isHaiku ? "\(max(configuration.cpuCount, 1))" : "1",
             "-m", "\(memory)M",
             "-uuid", configuration.id.uuidString.lowercased(),
             "-L", installation.dataDirectory.path,
             "-rtc", "base=localtime",
-            "-boot", installsBeOS ? "order=d" : "order=c",
+            // Haiku's disc stays in: the disk goes first once it has a system to start.
+            "-boot", installsBeOS ? "order=d" : isHaiku ? "order=cd" : "order=c",
             "-display", "none",
             "-S",
             "-no-reboot",
@@ -392,7 +397,14 @@ public struct QEMUCommandLine: Sendable {
             arguments += ["-incoming", "defer"]
         }
 
-        var devices: [[String: QMPValue]] = [["driver": "VGA", "id": "gpu"]]
+        var screen: [String: QMPValue] = ["driver": "VGA", "id": "gpu"]
+        if isHaiku {
+            // Haiku takes the size the screen says it has, in 16 million colours.
+            screen["edid"] = true
+            screen["xres"] = .number(Double(configuration.display.widthInPixels))
+            screen["yres"] = .number(Double(configuration.display.heightInPixels))
+        }
+        var devices: [[String: QMPValue]] = [screen]
         func addIDE(_ driver: String, node: String, bus: Int, unit: Int) {
             devices.append(["driver": .string(driver), "drive": .string(node), "bus": .string("ide.\(bus)"), "unit": .number(Double(unit))])
         }
@@ -418,13 +430,22 @@ public struct QEMUCommandLine: Sendable {
                 "local": ["type": "fd", "str": .string(String(Self.networkDescriptor(at: index)))],
             ])]
             devices.append([
-                "driver": "ne2k_pci", "id": .string(Self.networkDeviceID(at: index)), "netdev": .string("net\(index)"),
+                "driver": .string(isHaiku ? "e1000" : "ne2k_pci"), "id": .string(Self.networkDeviceID(at: index)), "netdev": .string("net\(index)"),
                 "mac": .string(interface.macAddress), "romfile": "",
             ])
         }
         if configuration.audio.outputEnabled {
             arguments += ["-audiodev", "coreaudio,id=audio"]
-            devices.append(["driver": "sb16", "audiodev": "audio"])
+            if isHaiku {
+                devices.append(["driver": "intel-hda", "id": "sound"])
+                devices.append(["driver": "hda-output", "bus": "sound.0", "audiodev": "audio"])
+            } else {
+                devices.append(["driver": "sb16", "audiodev": "audio"])
+            }
+        }
+        if isHaiku {
+            devices.append(["driver": "qemu-xhci", "id": "usb"])
+            devices.append(["driver": "usb-tablet", "bus": "usb.0"])
         }
 
         for device in devices {

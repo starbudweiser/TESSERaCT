@@ -5,12 +5,13 @@
 "Found “%@” for Intel processors." = "« %@ » pour processeurs Intel trouvé.";
 "Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders." = "Choisissez une image de votre CD BeOS 5 pour processeurs Intel (ISO, Toast, BIN ou IMG). BeOS tourne sur un PC émulé, sans outils invités ni dossiers partagés.";
 "In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu." = "Dans BeOS, ouvrez le volume BeOS, puis apps et Installer. Cliquez sur Begin, sur Go Ahead, puis sur Initialize à chaque fois qu'on vous le demande. Répondez No au gestionnaire de démarrage, puis choisissez Restart dans le menu Be.";
-"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Une fois installé, BeOS démarre en 1920 × 1080 avec 65 000 couleurs, le maximum qu’il peut afficher ici.";
+"Once installed, BeOS starts at 1600 × 1200 in 65,000 colours, the most it can show here." = "Une fois installé, BeOS démarre en 1600 × 1200 avec 65 000 couleurs, le maximum qu’il peut afficher ici.";
 "Once BeOS Is Running" = "Une fois BeOS démarré";
 "Choose an image of your BeOS 5 CD for Intel processors." = "Choisissez une image de votre CD BeOS 5 pour processeurs Intel.";
 "Reading the BeOS CD…" = "Lecture du CD de BeOS…";
-"BeOS takes a disc when it starts. Shut it down, then insert the disc." = "BeOS prend un disque à son démarrage. Éteignez-le, puis insérez le disque.";
 "Press Control-Option to get the pointer back" = "Appuyez sur Contrôle-Option pour reprendre le pointeur";
-"BeOS has no shared folders." = "BeOS n'a pas de dossiers partagés.";
 "This file isn't a CD image TESSERaCT can read. Choose an ISO, Toast, BIN or IMG image of the whole BeOS 5 CD." = "Ce fichier n'est pas une image de CD que TESSERaCT sait lire. Choisissez une image ISO, Toast, BIN ou IMG du CD BeOS 5 complet.";
 "There is no BeOS for Intel processors on this disc. Choose the BeOS 5 CD for x86." = "Ce disque ne contient pas BeOS pour processeurs Intel. Choisissez le CD BeOS 5 pour x86.";
+"This machine takes a disc when it starts. Shut it down, then insert the disc." = "Cette machine prend un disque à son démarrage. Éteignez-la, puis insérez le disque.";
+"This system has no shared folders." = "Ce système n'a pas de dossiers partagés.";
+"Haiku runs on an emulated PC, slower than a native system. In Haiku, choose Install Haiku, then format the prepared partition and install on it." = "Haiku tourne sur un PC émulé, plus lentement qu'un système natif. Dans Haiku, choisissez « Installer Haiku », puis formatez la partition préparée et installez dessus.";

@@ -288,8 +288,8 @@ struct SharedFoldersGuestHint: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             switch configuration.os.family {
-            case .beos:
-                hint(String(localized: "BeOS has no shared folders."))
+            case .beos, .haiku:
+                hint(String(localized: "This system has no shared folders."))
             case .macOS:
                 hint(String(localized: "Folders appear in the guest under “My Shared Files” in the Finder sidebar."))
             case .windows:

@@ -132,7 +132,7 @@ public struct VMConfiguration: Codable, Sendable, Hashable, Identifiable {
         // Through the virtio-fs device that their first-boot setup mounts. QEMU has a device per
         // folder instead, which the agent mounts.
         case .linux: installation.attachesSeedImage && engine == .virtualization
-        case .windows, .beos: false
+        case .windows, .beos, .haiku: false
         }
     }
 
@@ -161,7 +161,7 @@ public struct VMConfiguration: Codable, Sendable, Hashable, Identifiable {
         switch os.family {
         case .linux: return [.raw, .asif, .compressed].contains(disk.format)
         case .windows: return [.raw, .compressed].contains(disk.format)
-        case .macOS, .beos: return false
+        case .macOS, .beos, .haiku: return false
         }
     }
 

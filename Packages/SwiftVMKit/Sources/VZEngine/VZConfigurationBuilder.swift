@@ -83,8 +83,8 @@ public struct VZConfigurationBuilder {
             try configureMacPlatform(vz)
         case .windows:
             throw BuildError.unsupportedGuest(.windows)
-        case .beos:
-            throw BuildError.unsupportedGuest(.beos)
+        case .beos, .haiku:
+            throw BuildError.unsupportedGuest(configuration.os.family)
         }
 
         vz.storageDevices = try makeStorageDevices(serving: &exports)

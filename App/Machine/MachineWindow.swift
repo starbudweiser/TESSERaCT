@@ -168,7 +168,7 @@ struct MachineView: View {
 
     /// A guest that sets its own screen size, and that the window can't ask for another. It knows
     /// nothing of Retina screens: one of its pixels is one point of the Mac's screen.
-    private var followsGuestSize: Bool { machine.configuration.os.family == .beos }
+    private var followsGuestSize: Bool { machine.configuration.os.family.isEmulatedPC }
 
     private var windowFit: DisplayFit? {
         if followsGuestSize {
