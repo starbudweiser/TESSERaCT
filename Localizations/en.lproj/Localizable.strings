@@ -302,7 +302,6 @@
 "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):" = "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):";
 "For %@. They run in the order you add them." = "For %@. They run in the order you add them.";
 "For Arm" = "For Arm";
-"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:";
 "Force Stop" = "Force Stop";
 "Found “%@” for Intel processors." = "Found “%@” for Intel processors.";
 "From a File" = "From a File";
@@ -438,6 +437,7 @@
 "On a disk that isn't connected" = "On a disk that isn't connected";
 "On “%@”, which isn't connected" = "On “%@”, which isn't connected";
 "Once BeOS Is Running" = "Once BeOS Is Running";
+"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here.";
 "One virtual machine that is running or busy stays as it is." = "One virtual machine that is running or busy stays as it is.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template";
 "Open" = "Open";

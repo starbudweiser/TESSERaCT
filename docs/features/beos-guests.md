@@ -39,10 +39,13 @@ mode**, **Return to main menu** and **Continue booting**.
 
 BeOS has no driver for the emulated graphics card. When it creates the machine,
 TESSERaCT writes the VESA driver's settings file into the CD's BeOS files:
-1024 by 768, 16-bit colour. The installer copies it, so the installed BeOS
+1920 by 1080, 16-bit colour (65,000 colours). The installer copies it, so the installed BeOS
 starts that way. The CD itself, installer included, stays in grey at 640 by 480.
 
-For another mode, in BeOS's Terminal (in **apps**), then restart BeOS:
+That driver stops at 16 bits: asked for 24 or 32 bits (16 million colours),
+BeOS says the graphics card is not supported and falls back to grey.
+
+For another size, in BeOS's Terminal (in **apps**), then restart BeOS:
 
 ```sh
 echo "mode 1280 1024 16" > ~/config/settings/kernel/drivers/vesa

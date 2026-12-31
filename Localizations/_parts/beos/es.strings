@@ -5,7 +5,7 @@
 "Found “%@” for Intel processors." = "Se ha encontrado «%@» para procesadores Intel.";
 "Choose an image of your BeOS 5 CD for Intel processors (ISO, Toast, BIN or IMG). BeOS runs on an emulated PC, without guest tools or shared folders." = "Elige una imagen de tu CD de BeOS 5 para procesadores Intel (ISO, Toast, BIN o IMG). BeOS funciona en un PC emulado, sin herramientas de invitado ni carpetas compartidas.";
 "In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu." = "En BeOS, abre el volumen BeOS, luego apps e Installer. Pulsa Begin, Go Ahead y después Initialize cada vez que se te pida. Responde No al gestor de arranque y elige Restart en el menú Be.";
-"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "Para tener color y una pantalla más grande, escribe estas dos líneas en el Terminal de BeOS y reinicia:";
+"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Una vez instalado, BeOS arranca a 1920 × 1080 con 65 000 colores, el máximo que puede mostrar aquí.";
 "Once BeOS Is Running" = "Cuando BeOS esté en marcha";
 "Choose an image of your BeOS 5 CD for Intel processors." = "Elige una imagen de tu CD de BeOS 5 para procesadores Intel.";
 "Reading the BeOS CD…" = "Leyendo el CD de BeOS…";

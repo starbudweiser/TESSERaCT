@@ -59,7 +59,7 @@ import Testing
         // Its inode took the first free block, its contents the next.
         #expect(data[node + 40 + 4 + 8] == 17)
         #expect(data[17 * 1024 + 72 + 4] == 18)
-        #expect(String(decoding: data[18 * 1024..<18 * 1024 + 17], as: UTF8.self) == "mode 1024 768 16\n")
+        #expect(String(decoding: data[18 * 1024..<18 * 1024 + BeOSMedia.displayMode.utf8.count], as: UTF8.self) == BeOSMedia.displayMode)
         #expect(data[1024 + 2] == 0b0000_0111)
         #expect(data[568] == 19)
         BeOSMedia.setDisplayMode(onVolume: url)

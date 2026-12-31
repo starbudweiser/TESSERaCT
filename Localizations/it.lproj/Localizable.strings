@@ -302,7 +302,6 @@
 "Folders then appear under %@. To mount them at every start, also run this once (after installing, not in a live session):" = "Le cartelle compaiono poi in %@. Per montarle a ogni avvio, esegui anche questo una volta (dopo l'installazione, non in una sessione live):";
 "For %@. They run in the order you add them." = "Per %@. Vengono eseguiti nell'ordine in cui li aggiungi.";
 "For Arm" = "Per Arm";
-"For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:" = "Per avere il colore e uno schermo più grande, digita queste due righe nel Terminale di BeOS, poi riavvia:";
 "Force Stop" = "Forza arresto";
 "Found “%@” for Intel processors." = "Trovato “%@” per processori Intel.";
 "From a File" = "Da un file";
@@ -438,6 +437,7 @@
 "On a disk that isn't connected" = "Su un disco non collegato";
 "On “%@”, which isn't connected" = "Su “%@”, che non è collegato";
 "Once BeOS Is Running" = "Quando BeOS è avviato";
+"Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here." = "Una volta installato, BeOS si avvia a 1920 × 1080 con 65.000 colori, il massimo che può mostrare qui.";
 "One virtual machine that is running or busy stays as it is." = "Una macchina virtuale in esecuzione o occupata resta così com'è.";
 "Only a snapshot that was taken while the virtual machine was shut down can be saved as a template" = "Solo un'istantanea creata a macchina virtuale spenta può essere salvata come modello";
 "Open" = "Aperto";

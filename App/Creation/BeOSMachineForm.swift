@@ -21,12 +21,6 @@ struct BeOSMachineForm: View {
     @State private var startsWhenReady = true
 
     private static let diskRange = 1...64
-    /// What BeOS needs to be told, in its Terminal, to draw in colour on a card it doesn't know.
-    private static let colourCommands = """
-        mkdir -p ~/config/settings/kernel/drivers
-        echo "mode 1024 768 16" > ~/config/settings/kernel/drivers/vesa
-        """
-
     var body: some View {
         VStack(spacing: 0) {
             Form {
@@ -75,12 +69,7 @@ struct BeOSMachineForm: View {
     private var installSection: some View {
         Section {
             Text("In BeOS, open the BeOS volume, then apps and Installer. Click Begin, Go Ahead, then Initialize each time you are asked. Answer No to the boot manager, then choose Restart in the Be menu.")
-            VStack(alignment: .leading, spacing: 6) {
-                Text("For colour and a larger screen, type these two lines in BeOS's Terminal, then restart:")
-                Text(verbatim: Self.colourCommands)
-                    .font(.system(size: 11, design: .monospaced))
-                    .textSelection(.enabled)
-            }
+            Text("Once installed, BeOS starts at 1920 × 1080 in 65,000 colours, the most it can show here.")
         } header: {
             Text("Once BeOS Is Running")
         }
